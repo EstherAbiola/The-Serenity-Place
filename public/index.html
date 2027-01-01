@@ -309,6 +309,65 @@ body.booking main{display:none}
 .conf .ref{display:inline-block;font:700 22px Montserrat;letter-spacing:.12em;background:var(--sand);padding:10px 20px;border-radius:10px;margin:14px 0;color:var(--heading)}
 @media(max-width:900px){.bk{grid-template-columns:1fr}.summary{position:static}}
 .backlink{background:none;border:0;cursor:pointer;color:var(--green);font:600 14px Montserrat;display:inline-flex;gap:6px;align-items:center}
+
+/* ================= phones and small tablets ================= */
+/* grids and inputs may shrink below their content width (stops date fields pushing the page sideways) */
+.bk>*,.g3>*,.search>*,.row2>*,.ropt>div,.field{min-width:0}
+.field input,.field select,.field textarea{min-width:0;max-width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:46px}
+.price small{white-space:nowrap}
+@media(max-width:760px){
+  section{padding:56px 0}
+  .head{margin-bottom:30px}
+  #updates{padding:0 0 56px}
+  /* header: one compact line */
+  .brand img{height:42px}
+  .brand .wm b{font-size:17px;letter-spacing:.1em;white-space:nowrap}
+  .brand .wm span{font-size:8px;letter-spacing:.36em;margin-top:3px}
+  .links{inset:60px 0 auto 0;max-height:calc(100vh - 60px);overflow:auto}
+  .nav{height:60px}
+  .hero{min-height:0}
+  .hero-in{padding-top:70px;padding-bottom:34px}
+  .hero h1{font-size:40px}
+  .search{padding:14px;gap:10px}
+  /* rooms: shorter photo placeholders */
+  .card .ph,.card .photo{aspect-ratio:16/9}
+  .intro .ph{aspect-ratio:16/10}
+  .loc .ph{min-height:200px}
+  /* amenities: two compact columns */
+  .amen{grid-template-columns:1fr 1fr;gap:10px}
+  .am{padding:16px}
+  .am h4{font-size:14px}
+  .am p{font-size:12.5px}
+  .event:after{display:none}
+  .event{padding:28px 22px}
+  .stats{gap:20px;flex-wrap:wrap}
+  /* footer: links in two columns, smaller logo */
+  .fgrid{gap:26px}
+  .flogo{width:140px;padding:12px}
+  .fgrid>div:nth-child(2){display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+  .fgrid>div:nth-child(2) h5{grid-column:1/-1}
+  footer{padding:40px 0 22px}
+  /* booking steps: compact */
+  .steps{flex-wrap:nowrap;gap:6px}
+  .steps div{min-width:0;font-size:10.5px;letter-spacing:.02em}
+  .g3{grid-template-columns:1fr 1fr}
+  .ropt{gap:10px;padding:10px;flex-wrap:wrap}
+  .ropt .ph,.ropt .photo{width:56px;height:48px}
+  .ropt>div:nth-child(2){flex:1 1 140px}
+  .ropt .pr{margin-left:auto}
+  .panel{padding:20px 16px}
+  .mclose{position:fixed}
+}
+@media(max-width:400px){
+  .search{grid-template-columns:1fr}
+  .search .field:nth-child(3),.search .btn{grid-column:auto}
+  .g3{grid-template-columns:1fr}
+  .g3 .field:last-child{grid-column:auto}
+  .steps div{font-size:9.5px}
+}
+/* the phone "Book now" bar waits until the search box has scrolled away, and hides while the menu or a room is open */
+@media(max-width:760px){ .mbar{transform:translateY(110%);transition:transform .25s} body.show-bar .mbar{transform:none} body.menu-open .mbar,body.modal-open .mbar{transform:translateY(110%)} body{padding-bottom:0} body.show-bar{padding-bottom:76px} }
 </style>
 </head>
 <body>
@@ -706,8 +765,11 @@ $('#qIn').value=iso(addDays(today,7)); $('#qOut').value=iso(addDays(today,9));
 $('#qIn').addEventListener('change',e=>{ $('#qOut').min=iso(addDays(new Date(e.target.value+"T12:00"),1)); if($('#qOut').value<=e.target.value) $('#qOut').value=iso(addDays(new Date(e.target.value+"T12:00"),1)); });
 
 /* ---------- nav ---------- */
-$('#burger').onclick=()=>$('#links').classList.toggle('open');
-$$('#links a').forEach(a=>a.addEventListener('click',()=>$('#links').classList.remove('open')));
+$('#burger').onclick=()=>{ const o=$('#links').classList.toggle('open'); document.body.classList.toggle('menu-open',o); };
+/* phone "Book now" bar: appears once the hero search box has scrolled off screen */
+if('IntersectionObserver' in window){ new IntersectionObserver(es=>es.forEach(e=>document.body.classList.toggle('show-bar',!e.isIntersecting&&e.boundingClientRect.top<0)),{threshold:0}).observe($('#quick')); }
+else document.body.classList.add('show-bar');
+$$('#links a').forEach(a=>a.addEventListener('click',()=>{ $('#links').classList.remove('open'); document.body.classList.remove('menu-open'); }));
 
 /* ---------- room modal ---------- */
 function openRoom(id){
@@ -726,9 +788,9 @@ function openRoom(id){
        </div>
      </div>
    </div>`;
-  $('#modal').classList.add('open'); document.body.style.overflow='hidden';
+  $('#modal').classList.add('open'); document.body.style.overflow='hidden'; document.body.classList.add('modal-open');
 }
-function closeModal(){ $('#modal').classList.remove('open'); document.body.style.overflow=''; }
+function closeModal(){ $('#modal').classList.remove('open'); document.body.style.overflow=''; document.body.classList.remove('modal-open'); }
 $('#mclose').onclick=closeModal;
 $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal();
   const b=e.target.closest('[data-bookroom]'); if(b){ closeModal(); state.room=b.dataset.bookroom; state.step=1; go('book'); }

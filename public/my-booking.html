@@ -28,7 +28,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;paddi
 .brand img{width:38px;height:38px;object-fit:contain}
 html[data-theme="dark"] .brand img{background:#faf7f0;border-radius:50%;padding:2px}
 .back{color:var(--green);font-weight:600;font-size:14px;text-decoration:none}
-main{padding:44px 0 60px}
+main.wrap{padding:40px 20px 60px}
 .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--coral);font-weight:600}
 h1{font-size:clamp(36px,5vw,52px);margin:6px 0 10px}
 h2{font-size:27px;margin:34px 0 8px}
@@ -48,7 +48,9 @@ form{display:grid;gap:14px}
 .field{display:grid;gap:6px}
 .field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
 .field input,.field select,.field textarea{padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink);width:100%;min-height:46px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:600px){.two{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .two>*{min-width:0} @media(max-width:600px){.two{grid-template-columns:1fr} .two.keep{grid-template-columns:1fr 1fr}}
+input[type=date]{-webkit-appearance:none;appearance:none}
+@media(max-width:600px){.card{padding:18px} h1{font-size:34px}}
 .check{display:flex;gap:10px;font-size:13.5px;color:var(--muted);align-items:flex-start}
 .check input{margin-top:4px;width:18px;height:18px;flex:none}
 .err{color:#b4502b;font-size:14px;min-height:18px} html[data-theme="dark"] .err{color:#f0a07f}
