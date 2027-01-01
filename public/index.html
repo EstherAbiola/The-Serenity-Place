@@ -77,15 +77,17 @@ header{position:sticky;top:0;z-index:40;background:var(--header-bg);backdrop-fil
 .brand .wm{display:flex;flex-direction:column;line-height:1}
 .brand .wm b{font:600 22px "Cormorant Garamond",serif;letter-spacing:.12em;color:var(--heading)}
 .brand .wm span{font-size:9.5px;letter-spacing:.42em;color:var(--coral);font-weight:600;margin-top:4px}
-.links{display:flex;gap:28px;align-items:center}
-.links a{font-size:14px;font-weight:500;text-decoration:none;color:var(--ink)}
+.links{display:flex;gap:22px;align-items:center}
+.links a{font-size:14px;font-weight:500;text-decoration:none;color:var(--ink);white-space:nowrap}
+.links .deskhide{display:none}
 .links a:hover{color:var(--green)}
 .burger{display:none;background:none;border:0;cursor:pointer;padding:8px}
 .burger span{display:block;width:24px;height:2px;background:var(--heading);margin:5px 0}
-@media(max-width:880px){
+@media(max-width:1020px){
   .links{position:fixed;inset:76px 0 auto 0;background:var(--cream);flex-direction:column;gap:0;padding:8px 22px 22px;border-bottom:1px solid var(--line);display:none}
   .links.open{display:flex}
   .links a{padding:14px 0;width:100%;border-bottom:1px solid var(--line)}
+  .links .deskhide{display:block}
   .links .btn{margin-top:14px;width:100%}
   .burger{display:block}
 }
@@ -321,7 +323,7 @@ body.booking main{display:none}
     </a>
     <nav class="links" id="links">
       <a href="#rooms" data-home>Rooms</a>
-      <a href="#amenities" data-home>Amenities</a>
+      <a href="#amenities" data-home class="deskhide">Amenities</a>
       <a href="#about" data-home>About</a>
       <a href="#location" data-home>Location</a>
       <a href="#faq" data-home>FAQ</a>
