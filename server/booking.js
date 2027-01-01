@@ -52,14 +52,13 @@ function newRef() {
   return "SP-" + s;
 }
 
-// Release beds held by unpaid bookings whose hold has run out, and (if switched on)
-// unpaid online reservations whose check-in day has passed without the guest arriving.
+// Release beds held by unpaid bookings whose hold has run out.
 async function releaseExpired(client = db) {
   const { rows } = await client.query(
     "UPDATE bookings SET status = 'expired' WHERE status = 'pending' AND expires_at IS NOT NULL AND expires_at < NOW() RETURNING id"
   );
   for (const r of rows) await client.query("DELETE FROM booking_nights WHERE booking_id = $1", [r.id]);
-  return rows.length + (await releaseNoShows(client));
+  return rows.length;
 }
 
 async function setting(client, key, fallback) {
@@ -67,20 +66,9 @@ async function setting(client, key, fallback) {
   return rows[0] ? rows[0].value : fallback;
 }
 
-// Online reservations are free to make, so a guest who never turns up must not hold beds forever.
-async function releaseNoShows(client = db) {
-  if ((await setting(client, "auto_noshow", "1")) === "0") return 0;
-  const { rows } = await client.query(
-    "SELECT id FROM bookings WHERE status = 'pending' AND channel = 'online' AND checkin < $1",
-    [todayLagos()]
-  );
-  for (const r of rows) {
-    await client.query("UPDATE bookings SET status = 'no_show' WHERE id = $1 AND status = 'pending'", [r.id]);
-    await client.query("DELETE FROM booking_nights WHERE booking_id = $1", [r.id]);
-    await client.query("INSERT INTO booking_events (booking_id, action, note, user_id) VALUES ($1,'no_show',$2,NULL)",
-      [r.id, "Automatic: unpaid reservation, guest did not arrive on the check-in day. Beds released."]);
-  }
-  return rows.length;
+// How far ahead anyone (online or at the front desk) can book. Default about 3 months.
+async function maxDaysAhead(client = db) {
+  return Number(await setting(client, "booking_max_days_ahead", "90")) || 90;
 }
 
 const digits = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.startsWith("234") ? "0" + d.slice(3) : d; };
@@ -89,8 +77,6 @@ const digits = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.s
 async function guardOnline(client, guest, beds, checkin) {
   const maxBeds = Number(await setting(client, "online_max_beds", String(MAX_BEDS)));
   if (beds > maxBeds) throw new BookingError(`Online reservations are limited to ${maxBeds} bed${maxBeds === 1 ? "" : "s"}. For larger groups, please contact us.`);
-  const daysAhead = Number(await setting(client, "online_max_days_ahead", "365"));
-  if (checkin > addDays(todayLagos(), daysAhead)) throw new BookingError(`Online reservations open ${daysAhead} days ahead. For later dates, please contact us.`);
   const maxActive = Number(await setting(client, "online_max_active", "2"));
   const { rows } = await client.query(
     "SELECT guest_email, guest_phone FROM bookings WHERE channel = 'online' AND status IN ('pending','confirmed','needs_attention') AND checkout >= $1",
@@ -230,6 +216,10 @@ async function createBooking(input, { channel = "online", userId = null } = {}) 
 
   return db.tx(async (client) => {
     await releaseExpired(client);
+    const daysAhead = await maxDaysAhead(client);
+    if (checkin > addDays(todayLagos(), daysAhead)) {
+      throw new BookingError(`Bookings open ${daysAhead} days ahead. Please choose a check-in date on or before ${addDays(todayLagos(), daysAhead)}.`, 400, "too_far");
+    }
     if (channel === "online") await guardOnline(client, guest, beds, checkin);
     const { rows: tRows } = await client.query("SELECT * FROM room_types WHERE id = $1", [roomTypeId]);
     const type = tRows[0];
@@ -362,5 +352,5 @@ async function getBooking(ref, client = db) {
 
 module.exports = {
   BookingError, availability, createBooking, confirmPayment, getBooking, freeBeds, allocate, nightsBetween, validateStay, getRoomTypes, getPeakPeriods,
-  releaseExpired, todayLagos, HOLD_MINUTES,
+  releaseExpired, todayLagos, HOLD_MINUTES, maxDaysAhead, priceNights,
 };

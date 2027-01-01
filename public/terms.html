@@ -13,7 +13,7 @@
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t); })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--green:#5a7037;--green-d:#344323;--green-l:#e9eedf;--gold:#e5a93e;--coral:#e9784d;--cream:#faf7f0;--sand:#f2ecdf;--ink:#26301b;--muted:#6b7262;--line:#e2dccd;--surface:#fff;--heading:#344323;--amber-bg:#fff6e3;--amber:#8a5a0c}
 html[data-theme="dark"]{color-scheme:dark;--green:#6b8540;--green-l:#2c3823;--cream:#141911;--sand:#1b2216;--ink:#ebe7da;--muted:#a6ac9b;--line:#353f2d;--surface:#212a1b;--heading:#e9e3cd;--amber-bg:#2b2515;--amber:#f0c46a}
@@ -42,6 +42,27 @@ td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertic
 th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;margin:6px 8px 0 0}
 .btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink);width:100%;min-height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:600px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;font-size:13.5px;color:var(--muted);align-items:flex-start}
+.check input{margin-top:4px;width:18px;height:18px;flex:none}
+.err{color:#b4502b;font-size:14px;min-height:18px} html[data-theme="dark"] .err{color:#f0a07f}
+.okbox{background:var(--green-l);color:var(--heading);padding:16px;border-radius:12px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:15px;min-height:48px}
+button.btn:disabled{opacity:.6}
+.hp{position:absolute!important;left:-9999px!important}
+.stars{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:36px;line-height:1;color:var(--line);cursor:pointer}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+.stars input:focus-visible+label{outline:2px solid var(--green);border-radius:4px}
+.rowline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rowline span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
 footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-block}
 </style>
@@ -60,19 +81,21 @@ footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-b
 <li>You can reserve online for free and pay when you arrive. Your booking reference is sent by email and shown on screen.</li>
 <li>Reservations must be made by an adult <span class="ph">[18 or over]</span>, who is responsible for everyone in the booking.</li>
 <li>Dorms are single-sex. We allocate specific beds and may move you to an equivalent bed if needed.</li>
-<li>To keep beds available for everyone, one guest can hold up to <span class="ph">[2]</span> upcoming online reservations, of up to <span class="ph">[8]</span> beds each and <span class="ph">[30]</span> nights. For larger groups or longer stays, please contact us.</li>
+<li>Reservations can be made up to 3 months ahead, online or at the front desk.</li>
+<li>To keep beds available for everyone, one guest can hold up to <span class="ph">[2]</span> upcoming online reservations, of up to <span class="ph">[8]</span> beds each and <span class="ph">[30]</span> nights. For larger groups, use our <a href="/groups">group booking form</a>.</li>
 </ul>
 
 <h2>2. Arrival, check-in and check-out</h2>
 <ul>
 <li>Check-in is from <span class="ph">[2:00 PM]</span>. Check-out is by <span class="ph">[12:00 noon]</span>.</li>
 <li>Every guest must show a valid government-issued photo ID at check-in. We may refuse a guest who can't.</li>
-<li><b>No-shows:</b> if you haven't arrived and paid by the end of your check-in day, your reservation is cancelled automatically and the beds are released. If you're running late, call or WhatsApp us.</li>
+<li>If you're running late, call or WhatsApp us so we can keep your bed ready.</li>
 </ul>
 
 <h2>3. Prices and payment</h2>
 <ul>
-<li>Prices are per bed per night in Nigerian Naira. Higher rates apply during peak periods; the price you see when you reserve is the price you pay.</li>
+<li>Prices are per bed per night in Nigerian Naira. Higher rates apply during peak periods, which we announce by email and on this website.</li>
+<li><b>Prices may be reviewed upward before your stay.</b> If the price for your dates goes up after you book, we'll email you formally with the new price and the difference, and the difference must be paid before or on arrival. This applies even if you have already paid.</li>
 <li>Payment is due on arrival by cash, POS or bank transfer. You'll receive a receipt.</li>
 </ul>
 
@@ -95,14 +118,17 @@ footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-b
 <h2>6. Your belongings</h2>
 <p>Please use the lockers provided. Except where the law says otherwise, we are not responsible for items left unsecured. Lost property is kept for <span class="ph">[30 days]</span>.</p>
 
-<h2>7. Privacy</h2>
+<h2>7. Managing your booking</h2>
+<p>You can look up your booking at any time on the <a href="/my-booking">My booking</a> page with your booking reference and email.</p>
+
+<h2>8. Privacy</h2>
 <p>How we use your details is explained in our <a href="/privacy">privacy policy</a>.</p>
 
-<h2>8. General</h2>
+<h2>9. General</h2>
 <p>These terms are governed by the laws of the Federal Republic of Nigeria. If we change them, the version in force when you made your reservation applies to that stay.</p>
 <p>Questions? Contact us at <span class="ph">[bookings@yourdomain.com]</span> or <span class="ph">[+234 000 000 0000]</span>.</p>
 </main>
-<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences. All rights reserved.<a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; house rules</a><a href="/careers">Careers</a></div></footer>
+<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences. All rights reserved.<a href="/my-booking">My booking</a><a href="/groups">Groups</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; house rules</a><a href="/careers">Careers</a></div></footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
 </body>
 </html>

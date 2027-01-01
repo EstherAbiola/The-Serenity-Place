@@ -11,7 +11,7 @@ const { publicRouter, inbox, bump } = require("./public");
 // Wrap async handlers so errors reach the error handler.
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-const PAGES = new Set(["/", "/staff", "/careers", "/privacy", "/terms", "/index"]);
+const PAGES = new Set(["/", "/staff", "/careers", "/privacy", "/terms", "/index", "/groups", "/my-booking", "/review"]);
 
 function createApp() {
   const app = express();
@@ -49,6 +49,8 @@ function createApp() {
       payment_mode: "pay_on_arrival",
       today: booking.todayLagos(),
       turnstile_site_key: turnstileSiteKey(),
+      max_days_ahead: await booking.maxDaysAhead(),
+      price_note: email.PRICE_NOTE,
       room_types: types.map((t) => ({
         id: t.id, name: t.name, description: t.description, unit: t.unit, base_price: Number(t.base_price),
         capacity_label: t.capacity_label, tag: t.tag, coming_soon: t.coming_soon,
@@ -92,7 +94,10 @@ function createApp() {
   api.use("/staff", require("./staff"));
   api.use("/owner", require("./owner"));
   api.use("/owner", require("./admin").router);
+  api.use("/owner", require("./pricing"));
   api.use("/inbox", inbox);
+  api.use("/inbox", require("./reviews").staffReviews);
+  api.use("/reviews", require("./reviews").publicReviews);
   api.use("/", publicRouter);
   api.use("/expenses", require("./expenses"));
   api.use("/team", require("./team"));
@@ -109,7 +114,7 @@ function createApp() {
   });
   app.get("/sitemap.xml", (req, res) => {
     const base = siteBase(req);
-    const urls = ["/", "/careers", "/privacy", "/terms"].map((p) => `<url><loc>${base}${p}</loc></url>`).join("");
+    const urls = ["/", "/groups", "/careers", "/privacy", "/terms"].map((p) => `<url><loc>${base}${p}</loc></url>`).join("");
     res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
   });
 

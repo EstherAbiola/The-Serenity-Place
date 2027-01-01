@@ -317,3 +317,16 @@ CREATE TABLE IF NOT EXISTS site_stats (
   n     INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, event, item)
 );
+
+-- Guest reviews. Only reviews the owner approves appear on the website.
+CREATE TABLE IF NOT EXISTS reviews (
+  id         SERIAL PRIMARY KEY,
+  booking_id INTEGER REFERENCES bookings(id),
+  name       TEXT NOT NULL,
+  rating     INTEGER NOT NULL,                     -- 1 to 5
+  comment    TEXT,
+  status     TEXT NOT NULL DEFAULT 'pending',      -- pending, approved, hidden
+  reply      TEXT,                                 -- optional public reply from Serenity Place
+  stay_month TEXT,                                 -- e.g. 'March 2027', shown with the review
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -29,8 +29,7 @@
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t); })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{
   --green:#5a7037; --green-d:#344323; --green-l:#e9eedf; --gold:#e5a93e; --coral:#e9784d;
@@ -217,6 +216,35 @@ body.booking .wa-float{display:none}
 .upd .opts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
 .upd .opts label{display:flex;gap:7px;align-items:center;cursor:pointer}
 @media(max-width:760px){.upd{grid-template-columns:1fr;padding:24px}}
+.hide{display:none!important}
+h1,h2,h3,.serif,.stats b{font-variant-numeric:lining-nums}
+/* sticky "Book now" bar on phones */
+.mbar{display:none}
+@media(max-width:760px){
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--header-bg);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .mbar small{display:block;font-size:11.5px;color:var(--muted)} .mbar b{color:var(--heading);font-size:15px}
+  .mbar .btn{padding:12px 22px}
+  .mbar .mwa{width:46px;height:46px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .mbar .mright{display:flex;gap:10px;align-items:center}
+  .wa-float{display:none!important}
+  body{padding-bottom:76px}
+  body.booking .mbar{display:none} body.booking{padding-bottom:0}
+}
+/* bigger tap targets */
+.price a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+footer a{padding:9px 0}
+.notice a{display:inline-block;padding:4px 0}
+/* book-direct strip */
+.direct{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:13.5px;color:#f3efe2}
+.direct span{display:flex;gap:7px;align-items:center}
+.direct svg{color:var(--gold);flex:none}
+/* guest reviews */
+.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.rev{background:var(--surface);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.rev .st{color:var(--gold);letter-spacing:2px} .rev p{margin:8px 0;font-size:14.5px} .rev small{color:var(--muted)}
+.rev .rep{border-left:3px solid var(--green);padding-left:10px;font-size:13.5px;color:var(--muted)}
+.mapbox iframe{width:100%;height:100%;min-height:300px;border:0;border-radius:var(--r)}
+.pnote{font-size:12.5px;color:var(--muted);margin-top:10px}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 .check a{color:var(--green);font-weight:600}
 .errmsg{color:var(--red);font-size:13.5px;display:none}
@@ -298,7 +326,8 @@ body.booking main{display:none}
       <a href="#location" data-home>Location</a>
       <a href="#faq" data-home>FAQ</a>
       <a href="#contact" data-home>Contact</a>
-      <a href="/careers">Careers</a>
+      <a href="/groups">Groups</a>
+      <a href="/my-booking">My booking</a>
       <a class="btn btn-primary" href="#book">Book now</a>
     </nav>
     <div class="nav-right">
@@ -323,6 +352,7 @@ body.booking main{display:none}
         <div class="field"><label>Guests</label><select id="qGuests"></select></div>
         <button class="btn btn-primary" type="submit">Check availability</button>
       </form>
+      <div class="direct" id="direct"></div>
     </div>
   </div>
 
@@ -347,7 +377,7 @@ body.booking main{display:none}
         <div class="eyebrow">Stay with us</div>
         <h2>Rooms &amp; rates</h2>
         <div class="divider"><i></i></div>
-        <p>From budget-friendly shared rooms to private stays, with executive rooms on the way.</p>
+        <p>Clean, secure shared rooms at launch, with private and executive rooms coming in our next phase.</p>
       </div>
       <div class="grid" id="roomGrid"></div>
       <p class="ph-note">Room photos will be added once construction is complete. Prices shown are placeholders.</p>
@@ -386,7 +416,20 @@ body.booking main{display:none}
         <h2 style="font-size:clamp(30px,3.6vw,42px);margin-top:8px">Location</h2>
         <ul id="locList"></ul>
       </div>
-      <div data-photo="map" data-label="Map / aerial view of the site"></div>
+      <div class="mapbox" id="mapbox"><div data-photo="map" data-label="Map / aerial view of the site"></div></div>
+    </div>
+  </section>
+
+  <!-- GUEST REVIEWS (shown once the owner approves the first review) -->
+  <section id="reviews" class="hide">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Guest reviews</div>
+        <h2>What guests say</h2>
+        <div class="divider"><i></i></div>
+        <p id="revSummary"></p>
+      </div>
+      <div class="revs" id="revList"></div>
     </div>
   </section>
 
@@ -481,12 +524,13 @@ body.booking main{display:none}
   <div class="wrap">
     <div class="fgrid">
       <div><div class="flogo"><img src="assets/logo-full.webp" alt="Serenity Place Residences logo"></div></div>
-      <div><h5>Explore</h5><a href="#rooms" data-home>Rooms &amp; rates</a><a href="#amenities" data-home>Amenities</a><a href="#location" data-home>Location</a><a href="#faq" data-home>FAQ</a><a href="#book">Book now</a><a href="/careers">Careers</a></div>
+      <div><h5>Explore</h5><a href="#rooms" data-home>Rooms &amp; rates</a><a href="#amenities" data-home>Amenities</a><a href="#location" data-home>Location</a><a href="#faq" data-home>FAQ</a><a href="#book">Book now</a><a href="/groups">Group bookings</a><a href="/my-booking">My booking</a><a href="/careers">Careers</a></div>
       <div><h5>Contact</h5><div id="footContact"></div><div class="social" id="social"></div></div>
     </div>
     <div class="fbot"><span>© <span id="yr"></span> Serenity Place Residences. All rights reserved.<span class="flegal"><a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; house rules</a><a href="/careers">Careers</a></span></span><span>Pristine Living. Peaceful Stays. · Ìtura àti Àlàáfíà.</span></div>
   </div>
 </footer>
+<div class="mbar" id="mbar"><div><small>Shared dorms from</small><b id="mbarPrice"></b> <small style="display:inline">/ bed / night</small></div><div class="mright"><a class="mwa" id="mbarWa" href="#contact" aria-label="Chat with us on WhatsApp" data-track="whatsapp"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2z"/></svg></a><a class="btn btn-primary" href="#book">Book now</a></div></div>
 <a class="wa-float hide" id="waFloat" href="#contact" aria-label="Chat with us on WhatsApp" data-track="whatsapp"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 001.8-1.3 2.2 2.2 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
 <script>
@@ -527,6 +571,10 @@ const CONFIG = {
   ],
   location: [["Address","[Full address to be added]"],["Landmark","[Nearest landmark to be added]"],["Check-in","From 2:00 PM"],["Check-out","By 12:00 noon"]],
   contact: { phone:"+234 [000 000 0000]", whatsapp:"+234 [000 000 0000]", email:"[bookings@yourdomain.com]" },
+  /* Map: once the real address is in, the location section shows a Google map and a "Get directions" button. */
+  mapAddress: "",
+  /* Book-direct promises shown under the search box. Only list things that are true. */
+  bookDirect: ["No booking fees","Your bed is reserved straight away","Pay on arrival: cash, POS or transfer"],
   whatsappMessage: "Hello Serenity Place, I'd like to ask about a booking.",
   /* Social media: paste the full link for each account; leave empty ("") to hide the icon. */
   social: { instagram:"", facebook:"", tiktok:"", x:"", linkedin:"" },
@@ -534,8 +582,10 @@ const CONFIG = {
     ["How do I pay for my booking?","Reserve online and pay at the front desk when you arrive, by cash, POS or bank transfer. You'll get a booking reference as soon as you reserve."],
     ["What do I need at check-in?","A valid government-issued photo ID and your booking reference."],
     ["Can I cancel or change my booking?","[Placeholder policy] Free changes up to 72 hours before check-in. Cancellations within 72 hours may not be refundable."],
-    ["Do you take group bookings?","Yes. For groups of 10 or more, or full-room bookings for events, contact us directly for a group rate."],
-    ["Are the shared dorms mixed?","[To be confirmed] We plan to offer separate male and female dorms."],
+    ["Do you take group bookings?","Yes. For groups of 10 or more, or whole dorms for an event, send a <a href=\"/groups\">group booking request</a> and we'll reply with a group price."],
+    ["Are the shared dorms mixed?","No. Our dorms are single-sex: you choose a female or male dorm when you book. Mixed groups can make one booking per dorm, or use our <a href=\"/groups\">group booking form</a>."],
+    ["Can prices change after I book?","Prices may be reviewed upward before your stay, for example for peak periods. If the price for your dates goes up, we'll email you the new price and the difference to pay before or on arrival."],
+    ["How far ahead can I book?","Up to 3 months ahead. Look up your booking any time on the <a href=\"/my-booking\">My booking</a> page."],
     ["Is there parking?","Yes, secure parking is available on-site for guests."]
   ],
   /* PHOTOS: replace null with an image URL or data URI when real photos are ready.
@@ -608,7 +658,7 @@ const LINK={
 const lnk=(href,txt,ev)=>href?`<a href="${href}"${href.startsWith('http')?' target="_blank" rel="noopener"':''}${ev?` data-track="${ev}"`:''}>${txt}</a>`:`<span>${txt}</span>`;
 $('#contactLines').innerHTML=[['phone','Call',C.phone,LINK.phone,'call'],['chat','WhatsApp',C.whatsapp,LINK.whatsapp,'whatsapp'],['mail','Email',C.email,LINK.email,'']].map(([i,l,v,h,ev])=>`<div class="cline"><div class="ic">${icon(i,18)}</div><div><small>${l}</small>${lnk(h,v,ev)}</div></div>`).join('');
 $('#footContact').innerHTML=[lnk(LINK.phone,C.phone,'call'),lnk(LINK.whatsapp,'WhatsApp: '+C.whatsapp,'whatsapp'),lnk(LINK.email,C.email,'')].map(x=>x.replace('<span>','<a>').replace('</span>','</a>')).join('');
-if(LINK.whatsapp){ const w=$('#waFloat'); w.href=LINK.whatsapp; w.target='_blank'; w.rel='noopener'; }
+if(LINK.whatsapp){ ['#waFloat','#mbarWa'].forEach(id=>{ const w=$(id); w.href=LINK.whatsapp; w.target='_blank'; w.rel='noopener'; }); }
 $('#waFloat').classList.remove('hide');
 const SOCIAL_ICONS={
   instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
@@ -619,6 +669,23 @@ const SOCIAL_ICONS={
 };
 $('#social').innerHTML=Object.entries(CONFIG.social||{}).filter(([,u])=>/^https:\/\//.test(u||'')).map(([k,u])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="${k}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SOCIAL_ICONS[k]||''}</svg></a>`).join('');
 $('#yr').textContent=new Date().getFullYear();
+/* book-direct strip */
+const TICK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>';
+$('#direct').innerHTML=(CONFIG.bookDirect||[]).map(x=>`<span>${TICK}${x}</span>`).join('');
+/* map + directions, once the address is real */
+if(real(CONFIG.mapAddress)){
+  const q=encodeURIComponent(CONFIG.mapAddress);
+  $('#mapbox').innerHTML=`<iframe title="Map showing Serenity Place" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${q}&output=embed"></iframe>
+    <a class="btn btn-primary" style="margin-top:12px" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener" data-track="directions">Get directions</a>`;
+}
+/* cheapest open dorm for the phone "Book now" bar */
+function setBarPrice(){ const open=CONFIG.rooms.filter(r=>!r.soon&&r.price); $('#mbarPrice').textContent=open.length?money(Math.min(...open.map(r=>r.price))):''; }
+setBarPrice();
+/* link every label to its field (screen readers, autofill, bigger tap area) */
+let LBL=0;
+function linkLabels(root=document){ root.querySelectorAll('.field').forEach(f=>{ const l=f.querySelector('label'), c=f.querySelector('input,select,textarea');
+  if(!l||!c||l.htmlFor) return; if(!c.id) c.id='fld-'+(++LBL); l.htmlFor=c.id; }); }
+linkLabels();
 fillPhotos();
 
 /* dates helpers */
@@ -629,6 +696,9 @@ const nightsBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 const fmtDate=s=>new Date(s+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 $('#qGuests').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join('');
 $('#qIn').min=iso(today); $('#qOut').min=iso(addDays(today,1));
+let MAX_AHEAD=90; /* bookings open about 3 months ahead; the server sends the owner's setting */
+function setDateLimits(){ $('#qIn').max=iso(addDays(today,MAX_AHEAD)); $('#qOut').max=iso(addDays(today,MAX_AHEAD+30)); }
+setDateLimits();
 $('#qIn').value=iso(addDays(today,7)); $('#qOut').value=iso(addDays(today,9));
 $('#qIn').addEventListener('change',e=>{ $('#qOut').min=iso(addDays(new Date(e.target.value+"T12:00"),1)); if($('#qOut').value<=e.target.value) $('#qOut').value=iso(addDays(new Date(e.target.value+"T12:00"),1)); });
 
@@ -680,9 +750,11 @@ async function api(path,opts={}){
     const cfg=await api('/config');
     API.ok=true;
     trackView(); loadCaptcha(cfg.turnstile_site_key);
+    if(cfg.max_days_ahead){ MAX_AHEAD=cfg.max_days_ahead; setDateLimits(); }
+    loadReviews();
     for(const t of cfg.room_types){ const r=roomById(t.id); if(!r) continue;
       r.price=t.coming_soon?null:t.base_price; r.soon=!!t.coming_soon; r.name=t.name; if(t.tag) r.tag=t.tag; }
-    renderRooms();
+    renderRooms(); setBarPrice();
     if(document.body.classList.contains('booking')) renderStep();
   }catch(e){
     if(API.down){ API.notice='Online booking is temporarily unavailable. Please try again in a few minutes, or call or WhatsApp us to book.';
@@ -726,17 +798,18 @@ function renderSummary(){
     <div class="srow"><span>Guests</span><b>${state.guests}${state.gender?' · '+(state.gender==='female'?'Female':'Male')+' dorm':''}</b></div>
     ${t?`<div class="srow"><span>${money(t.perUnit)} per ${t.r.unit} for ${t.n} night${t.n!==1?'s':''} × ${t.u}</span><b>${money(t.sub)}</b></div>
     ${t.peak?`<p style="font-size:12.5px;color:var(--amber);margin-top:4px">Includes peak-period rates for some nights.</p>`:''}
-    <div class="stotal"><span>Total</span><span>${money(t.total)}</span></div>`:`<p style="font-size:13.5px;color:var(--muted);margin-top:10px">Select a room to see your total.</p>`}
+    <div class="stotal"><span>Total</span><span>${money(t.total)}</span></div>
+    <p class="pnote">Prices may be reviewed upward before your stay, for example for peak periods. If your price goes up, we'll email you the difference.</p>`:`<p style="font-size:13.5px;color:var(--muted);margin-top:10px">Select a room to see your total.</p>`}
   `;
 }
-function setSteps(){ $$('#steps div').forEach((d,i)=>{ d.className= i+1<state.step?'done':(i+1===state.step?'on':''); }); }
+function setSteps(){ setTimeout(()=>linkLabels($('#stepPanel')),0); $$('#steps div').forEach((d,i)=>{ d.className= i+1<state.step?'done':(i+1===state.step?'on':''); }); }
 
 function renderStep(){
   setSteps(); renderSummary(); const P=$('#stepPanel');
   if(state.step===1){
     P.innerHTML=`<h3>Choose your room &amp; dates</h3>
       <div class="g3">
-        <div class="field"><label>Check-in</label><input type="date" id="bIn" min="${iso(today)}" value="${state.checkin}"></div>
+        <div class="field"><label>Check-in</label><input type="date" id="bIn" min="${iso(today)}" max="${iso(addDays(today,MAX_AHEAD))}" value="${state.checkin}"></div>
         <div class="field"><label>Check-out</label><input type="date" id="bOut" min="${iso(addDays(today,1))}" value="${state.checkout}"></div>
         <div class="field"><label>Guests (1 bed each)</label><select id="bG">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n===state.guests?'selected':''}>${n}</option>`).join('')}</select></div>
       </div>
@@ -793,6 +866,7 @@ function renderStep(){
       <div class="srow"><span>Stay</span><b>${t.n} night${t.n!==1?'s':''}</b></div>
       <div class="stotal"><span>To pay on arrival</span><span>${money(t.total)}</span></div>
       <div class="paybox" style="border-style:solid;border-color:var(--line);background:var(--sel);color:var(--heading)"><b>No payment needed now.</b> Your beds are reserved, and you pay at the front desk when you arrive, by cash, POS or bank transfer.</div>
+      <p class="pnote"><b>Please note:</b> prices may be reviewed upward before your stay, for example for peak periods. If the price for your dates goes up, we'll email you formally with the new price and the difference to pay. See our <a href="/terms" target="_blank">terms</a>.</p>
       <div class="cf-box" data-captcha style="margin-top:14px"></div>
       <div class="err" id="err"></div>
       <div class="actions"><button class="btn btn-ghost" id="back3">Back</button><button class="btn btn-gold" id="pay">Reserve now</button></div>`;
@@ -818,6 +892,7 @@ function renderStep(){
       <div class="ref">${state.ref}</div>
       ${state.booking?`<p style="font-size:14px;margin:0 auto 12px">${esc(state.booking.room_type.name)} · ${state.booking.beds} bed${state.booking.beds>1?'s':''} (${state.booking.allocation.map(a=>esc(a.room)+' '+esc(a.bed)).join(', ')})<br>${fmtDate(state.booking.checkin)} → ${fmtDate(state.booking.checkout)}<br><b>To pay on arrival: ${money(state.booking.amount)}</b> (cash, POS or bank transfer)</p>`:''}
       <p style="color:var(--muted);font-size:14px;max-width:440px;margin:0 auto 22px">Please keep this reference and bring a valid photo ID to check in.${state.booking?'':'<br><i>(Demo only: nothing was saved.)</i>'}</p>
+      ${state.booking?`<p style="font-size:14px;margin:-10px auto 22px">You can check it any time on <a href="/my-booking?ref=${encodeURIComponent(state.ref)}" style="color:var(--green);font-weight:600">My booking</a>.</p>`:''}
       <button class="btn btn-primary" id="done">Back to home</button>
     </div>`;
     $('#done').onclick=()=>{ state.step=1; state.details={}; state.formStart=0; state.ref=null; state.booking=null; API.availKey=''; API.notice=''; location.hash='top'; showHome(); window.scrollTo(0,0); };
@@ -829,6 +904,7 @@ function validate1(){
   if(API.down) return 'Online booking is temporarily unavailable. Please try again in a few minutes, or call or WhatsApp us to book.';
   if(!state.checkin||!state.checkout) return 'Please choose your check-in and check-out dates.';
   if(state.checkin<iso(today)) return 'Check-in date cannot be in the past.';
+  if(state.checkin>iso(addDays(today,MAX_AHEAD))) return `Bookings open up to 3 months ahead. Please choose a check-in date on or before ${fmtDate(iso(addDays(today,MAX_AHEAD)))}.`;
   if(nightsBetween(state.checkin,state.checkout)<1) return 'Check-out must be at least one night after check-in.';
   if(!state.gender) return 'Please choose a female or male dorm.';
   if(!state.room) return 'Please choose a room type.';
@@ -907,6 +983,16 @@ function renderCaptchas(root=document){ if(!TURNSTILE_KEY||!window.turnstile) re
   root.querySelectorAll('[data-captcha]').forEach(el=>{ if(el.dataset.wid) return; el.dataset.wid=turnstile.render(el,{sitekey:TURNSTILE_KEY,theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'}); }); }
 function captchaToken(f){ const el=f.querySelector('[data-captcha]'); return el&&el.dataset.wid&&window.turnstile?turnstile.getResponse(el.dataset.wid):undefined; }
 function resetCaptcha(f){ const el=f&&f.querySelector('[data-captcha]'); if(el&&el.dataset.wid&&window.turnstile) turnstile.reset(el.dataset.wid); }
+
+/* ---------- guest reviews (only ones the owner approved) ---------- */
+async function loadReviews(){
+  try{ const d=await api('/reviews'); if(!d.count) return;
+    const stars=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+    $('#revSummary').textContent=`Rated ${d.average} out of 5 by ${d.count} guest${d.count>1?'s':''}`;
+    $('#revList').innerHTML=d.reviews.slice(0,6).map(r=>`<div class="rev"><div class="st" aria-label="${r.rating} out of 5">${stars(r.rating)}</div>${r.comment?`<p>“${esc(r.comment)}”</p>`:''}<small>${esc(r.name)}${r.stay_month?' · stayed '+esc(r.stay_month):''}</small>${r.reply?`<p class="rep"><b>Serenity Place:</b> ${esc(r.reply)}</p>`:''}</div>`).join('');
+    $('#reviews').classList.remove('hide');
+  }catch(_){}
+}
 
 /* ---------- visit counting (no cookies, nothing personal) ---------- */
 function track(e,k){ if(!API.ok) return; try{ const b=JSON.stringify({e,k}); if(navigator.sendBeacon) navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'})); else fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}); }catch(_){} }

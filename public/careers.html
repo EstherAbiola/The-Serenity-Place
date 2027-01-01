@@ -16,7 +16,7 @@
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t); })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--green:#5a7037;--green-d:#344323;--green-l:#e9eedf;--gold:#e5a93e;--coral:#e9784d;--cream:#faf7f0;--sand:#f2ecdf;--ink:#26301b;--muted:#6b7262;--line:#e2dccd;--surface:#fff;--heading:#344323;--red:#b4502b}
 html[data-theme="dark"]{color-scheme:dark;--green:#6b8540;--green-l:#2c3823;--cream:#141911;--sand:#1b2216;--ink:#ebe7da;--muted:#a6ac9b;--line:#353f2d;--surface:#212a1b;--heading:#e9e3cd;--red:#f0a07f}
@@ -79,7 +79,7 @@ footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-b
     <div class="field"><label>Your experience</label><textarea name="experience" rows="4" placeholder="Past jobs, how long, and anything else we should know"></textarea></div>
     <div class="field"><label>CV (optional: PDF, Word or photo, up to 2 MB)</label><input type="file" name="cv" accept=".pdf,.doc,.docx,image/*"></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="check"><input type="checkbox" name="consent"><span> I agree that Serenity Place may store and use my details and CV to consider me for this and similar roles. Unsuccessful applicants' CVs are deleted after 6 months. See the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
+    <label class="check"><input type="checkbox" name="consent"><span> I agree that Serenity Place may store and use my details and CV to consider me for this and similar roles. We keep applications on file for future roles; ask us any time to delete yours. See the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
     <div data-captcha></div>
     <div class="err" id="err"></div>
     <button class="btn">Send application</button>

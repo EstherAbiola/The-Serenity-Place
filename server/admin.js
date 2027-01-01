@@ -1,4 +1,4 @@
-// Owner tools: booking protection and privacy settings, activity log, website visits and data backup.
+// Owner tools: booking limits and privacy settings, activity log, website visits and data backup.
 const express = require("express");
 const db = require("./db");
 const { requireRole } = require("./auth");
@@ -13,16 +13,13 @@ const router = express.Router();
 const SECURITY_DEFAULTS = {
   online_max_active: "2",        // upcoming online reservations one email/phone can hold
   online_max_beds: "8",          // beds per online reservation
-  online_max_days_ahead: "365",  // how far ahead guests can reserve online
-  auto_noshow: "1",              // release unpaid online reservations after the check-in day
-  cv_retention_months: "6",      // delete CVs of unsuccessful applicants after this long
+  booking_max_days_ahead: "90", // how far ahead anyone can book (online or walk-in): about 3 months
   enquiry_retention_months: "12",
 };
 
 async function loadSecurity() {
   const out = {};
   for (const [k, d] of Object.entries(SECURITY_DEFAULTS)) out[k] = Number(await getSetting(k, d));
-  out.auto_noshow = out.auto_noshow !== 0;
   out.turnstile = !!(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY);
   out.session_secret = !!process.env.SESSION_SECRET;
   out.notify_email = !!process.env.NOTIFY_EMAIL;
@@ -34,9 +31,8 @@ router.get("/settings/security", OWNER, h(async (req, res) => res.json(await loa
 router.post("/settings/security", OWNER, h(async (req, res) => {
   const b = req.body || {};
   const num = { online_max_active: [1, 20, "Reservations per guest"], online_max_beds: [1, 40, "Beds per online reservation"],
-    online_max_days_ahead: [7, 730, "Days ahead"], cv_retention_months: [1, 36, "CV retention"], enquiry_retention_months: [1, 60, "Enquiry retention"] };
+    booking_max_days_ahead: [7, 730, "Days ahead"], enquiry_retention_months: [1, 60, "Enquiry retention"] };
   for (const [k, [min, max, name]] of Object.entries(num)) if (b[k] != null && b[k] !== "") await setSetting(k, toInt(b[k], { min, max, name }));
-  if (b.auto_noshow != null) await setSetting("auto_noshow", b.auto_noshow ? "1" : "0");
   res.json(await loadSecurity());
 }));
 
@@ -133,17 +129,10 @@ router.get("/backup.json", OWNER, h(async (req, res) => {
 async function privacyCleanup() {
   if (!db.isReady()) return;
   try {
-    const cvMonths = Number(await getSetting("cv_retention_months", SECURITY_DEFAULTS.cv_retention_months));
     const enqMonths = Number(await getSetting("enquiry_retention_months", SECURITY_DEFAULTS.enquiry_retention_months));
-    const cvCut = new Date(Date.now() - cvMonths * 30.44 * 864e5);
     const enqCut = new Date(Date.now() - enqMonths * 30.44 * 864e5);
-    // CVs of people we didn't hire are deleted; the application record (name, role, date) stays.
-    const cvs = await db.query(
-      "UPDATE applications SET cv = NULL, cv_name = NULL, cv_deleted_at = NOW() WHERE cv IS NOT NULL AND status <> 'hired' AND created_at < $1 RETURNING id",
-      [cvCut]
-    );
     const enq = await db.query("DELETE FROM enquiries WHERE created_at < $1 AND status <> 'new' RETURNING id", [enqCut]);
-    if (cvs.rows.length || enq.rows.length) console.log(`[privacy] Deleted ${cvs.rows.length} old CV(s) and ${enq.rows.length} old enquiry(ies).`);
+    if (enq.rows.length) console.log(`[privacy] Deleted ${enq.rows.length} old answered enquiry(ies).`);
   } catch (e) {
     console.error("[privacy] clean-up failed:", e.message);
   }

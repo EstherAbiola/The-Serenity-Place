@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group bookings · Serenity Place Residences</title>
+<meta name="description" content="Group bookings for 10 or more guests at Serenity Place Residences: single-sex dorms, whole-dorm bookings and group rates.">
+<meta name="theme-color" content="#344323">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+(function(){ var t=null; try{ t=localStorage.getItem('sp-theme'); }catch(e){}
+  if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t); })();
+</script>
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--green:#5a7037;--green-d:#344323;--green-l:#e9eedf;--gold:#e5a93e;--coral:#e9784d;--cream:#faf7f0;--sand:#f2ecdf;--ink:#26301b;--muted:#6b7262;--line:#e2dccd;--surface:#fff;--heading:#344323;--amber-bg:#fff6e3;--amber:#8a5a0c}
+html[data-theme="dark"]{color-scheme:dark;--green:#6b8540;--green-l:#2c3823;--cream:#141911;--sand:#1b2216;--ink:#ebe7da;--muted:#a6ac9b;--line:#353f2d;--surface:#212a1b;--heading:#e9e3cd;--amber-bg:#2b2515;--amber:#f0c46a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;font-size:15.5px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;color:var(--heading);font-weight:600;line-height:1.15}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--heading);letter-spacing:.14em;font-size:14px}
+.brand img{width:38px;height:38px;object-fit:contain}
+html[data-theme="dark"] .brand img{background:#faf7f0;border-radius:50%;padding:2px}
+.back{color:var(--green);font-weight:600;font-size:14px;text-decoration:none}
+main{padding:44px 0 60px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1{font-size:clamp(36px,5vw,52px);margin:6px 0 10px}
+h2{font-size:27px;margin:34px 0 8px}
+h3{font-size:21px;margin:20px 0 6px}
+p,li{margin:8px 0} ul{padding-left:22px}
+a{color:var(--green)}
+.meta{color:var(--muted);font-size:14px}
+.draft{background:var(--amber-bg);border:1.5px dashed var(--gold);color:var(--amber);border-radius:12px;padding:14px 16px;margin:18px 0 8px;font-size:14px}
+.ph{background:var(--sand);border-radius:4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink);width:100%;min-height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:600px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;font-size:13.5px;color:var(--muted);align-items:flex-start}
+.check input{margin-top:4px;width:18px;height:18px;flex:none}
+.err{color:#b4502b;font-size:14px;min-height:18px} html[data-theme="dark"] .err{color:#f0a07f}
+.okbox{background:var(--green-l);color:var(--heading);padding:16px;border-radius:12px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:15px;min-height:48px}
+button.btn:disabled{opacity:.6}
+.hp{position:absolute!important;left:-9999px!important}
+.stars{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:36px;line-height:1;color:var(--line);cursor:pointer}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+.stars input:focus-visible+label{outline:2px solid var(--green);border-radius:4px}
+.rowline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rowline span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-block}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><b>SERENITY PLACE</b></a><a class="back" href="/">← Back to site</a></div></header>
+<main class="wrap">
+<div class="eyebrow">Groups of 10 or more</div>
+<h1>Group bookings</h1>
+<p>Travelling with your church, choir, school, team or family? We can host groups in our single-sex dorms, with beds kept together where possible. Tell us about your group and we'll reply with availability and a group price.</p>
+<ul>
+<li>Group rate: <span class="ph">[group rate to be confirmed, e.g. a discount for 10+ guests]</span></li>
+<li>Whole dorms can be reserved for one group.</li>
+<li>One contact person handles payment and the guest list.</li>
+<li>Big programmes fill up fast, so ask early.</li>
+</ul>
+<div class="card">
+<form id="gform" novalidate>
+  <h2 style="margin:0 0 4px">Tell us about your group</h2>
+  <div class="two"><div class="field"><label for="g-name">Your name</label><input id="g-name" name="name" autocomplete="name" required></div>
+  <div class="field"><label for="g-org">Group or organisation (optional)</label><input id="g-org" name="organisation"></div></div>
+  <div class="two"><div class="field"><label for="g-phone">Phone / WhatsApp</label><input id="g-phone" name="phone" type="tel" autocomplete="tel"></div>
+  <div class="field"><label for="g-email">Email</label><input id="g-email" name="email" type="email" autocomplete="email"></div></div>
+  <div class="two"><div class="field"><label for="g-in">Arrival date</label><input id="g-in" name="checkin" type="date" required></div>
+  <div class="field"><label for="g-out">Departure date</label><input id="g-out" name="checkout" type="date" required></div></div>
+  <div class="two"><div class="field"><label for="g-f">Number of women</label><input id="g-f" name="female" type="number" min="0" max="500" value="0" inputmode="numeric"></div>
+  <div class="field"><label for="g-m">Number of men</label><input id="g-m" name="male" type="number" min="0" max="500" value="0" inputmode="numeric"></div></div>
+  <div class="field"><label for="g-purpose">Reason for the trip (optional)</label><input id="g-purpose" name="purpose" placeholder="e.g. a programme, conference, retreat or wedding"></div>
+  <div class="field"><label for="g-notes">Anything else (optional)</label><textarea id="g-notes" name="message" rows="3"></textarea></div>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="check"><input type="checkbox" name="consent"><span>I agree that Serenity Place may use these details to reply to me, as set out in the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
+  <div class="err" id="gerr" role="alert"></div>
+  <button class="btn" type="submit">Send group request</button>
+</form>
+</div>
+<p class="note">Prices may be reviewed upward before your stay, for example for peak periods. Group rates are confirmed in writing. Bookings open up to 3 months ahead.</p>
+<script>
+(function(){ const f=document.getElementById('gform'), opened=Date.now(); const iso=d=>d.toISOString().slice(0,10);
+  const setMax=days=>{ const m=new Date(); m.setDate(m.getDate()+days); f.checkin.max=iso(m); };
+  f.checkin.min=iso(new Date()); setMax(90);
+  fetch('/api/config').then(r=>r.json()).then(c=>{ setMax(c.max_days_ahead||90);
+    fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:'view',k:'Groups page',r:document.referrer||''})}).catch(()=>{}); }).catch(()=>{});
+  f.checkin.onchange=()=>{ f.checkout.min=f.checkin.value; };
+  f.onsubmit=async e=>{ e.preventDefault(); const err=document.getElementById('gerr'); err.textContent='';
+    const size=(+f.female.value||0)+(+f.male.value||0);
+    if(!f.name.value.trim()) return err.textContent='Please enter your name.';
+    if(!f.phone.value.trim()&&!f.email.value.trim()) return err.textContent='Please give a phone number or email so we can reply.';
+    if(!f.checkin.value||!f.checkout.value||f.checkout.value<=f.checkin.value) return err.textContent='Please choose your arrival and departure dates.';
+    if(size<2) return err.textContent='Please enter how many women and men are in your group.';
+    if(!f.consent.checked) return err.textContent='Please tick the box so we can use your details to reply.';
+    const b=f.querySelector('button'); b.disabled=true;
+    try{ const r=await fetch('/api/enquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'group',name:f.name.value,organisation:f.organisation.value,phone:f.phone.value,email:f.email.value,
+        checkin:f.checkin.value,checkout:f.checkout.value,female:f.female.value,male:f.male.value,group_size:size,purpose:f.purpose.value,message:f.message.value,consent:true,website:f.website.value,t:Date.now()-opened})});
+      const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Something went wrong. Please try again.');
+      f.outerHTML='<div class="okbox"><b>Thank you!</b> Your group request has been sent. We\'ll reply with availability and a group price.</div>';
+    }catch(x){ err.textContent=x.message; b.disabled=false; } };
+})();
+</script>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences. All rights reserved.<a href="/my-booking">My booking</a><a href="/groups">Groups</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; house rules</a><a href="/careers">Careers</a></div></footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+</body>
+</html>

@@ -3,13 +3,13 @@ const crypto = require("crypto");
 
 /* ---------------- browser protection headers ---------------- */
 
-// What the pages are allowed to load. Pages use inline scripts and styles, Google Fonts,
+// What the pages are allowed to load. Pages use inline scripts and styles, our own fonts,
 // and (only if switched on) Cloudflare Turnstile for the "I'm not a robot" check.
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   "connect-src 'self' https://challenges.cloudflare.com",
   "frame-src https://challenges.cloudflare.com https://www.google.com https://maps.google.com",

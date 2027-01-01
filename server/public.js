@@ -27,7 +27,7 @@ async function bump(event, item = "") {
   } catch (e) { console.error("[stats]", e.message); }
 }
 
-const EVENTS = new Set(["view", "book_start", "book_details", "book_review", "enquiry_open", "whatsapp", "call", "careers_view"]);
+const EVENTS = new Set(["view", "book_start", "book_details", "book_review", "enquiry_open", "whatsapp", "call", "careers_view", "directions"]);
 const BOT_UA = /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|headless/i;
 
 publicRouter.post("/track", rateLimit({ windowMs: 60e3, max: 60 }), h(async (req, res) => {
@@ -51,16 +51,32 @@ publicRouter.post("/enquiry", rateLimit({ windowMs: 60 * 60e3, max: 5, message: 
   const bot = await botCheck(b, req.ip);
   if (bot === "bot") return res.status(201).json({ ok: true });
   if (bot === "captcha") throw new BookingError("Please complete the “I'm not a robot” check and try again.", 400, "captcha");
+  const kind = b.kind === "group" ? "group" : "contact";
   const q = { name: text(b.name, 120), phone: text(b.phone, 30), email: text(b.email, 160).toLowerCase(), message: text(b.message, 3000) };
   if (!q.name) throw new BookingError("Please enter your name.");
   if (!q.phone && !q.email) throw new BookingError("Please give a phone number or email so we can reply.");
   if (q.phone && !/^[+0-9 ()-]{7,20}$/.test(q.phone)) throw new BookingError("Please enter a valid phone number.");
   if (q.email && !isEmail(q.email)) throw new BookingError("Please enter a valid email address.");
-  if (q.message.length < 3) throw new BookingError("Please write your message.");
+  if (kind === "group") {
+    // Group request: the details are kept together as one readable message for the team.
+    const size = parseInt(b.group_size, 10);
+    if (!Number.isInteger(size) || size < 2 || size > 1000) throw new BookingError("Please enter how many people are in your group.");
+    const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ""));
+    if (!isDate(b.checkin) || !isDate(b.checkout) || b.checkout <= b.checkin) throw new BookingError("Please choose your arrival and departure dates.");
+    const lines = [
+      `GROUP REQUEST: ${size} people`,
+      text(b.organisation, 120) ? `Group / organisation: ${text(b.organisation, 120)}` : null,
+      `Dates: ${b.checkin} to ${b.checkout}`,
+      `Female: ${parseInt(b.female, 10) || 0} · Male: ${parseInt(b.male, 10) || 0}`,
+      text(b.purpose, 200) ? `Purpose: ${text(b.purpose, 200)}` : null,
+      q.message ? `Notes: ${q.message}` : null,
+    ].filter(Boolean);
+    q.message = lines.join("\n");
+  } else if (q.message.length < 3) throw new BookingError("Please write your message.");
   if (!b.consent) throw new BookingError("Please agree to the privacy policy so we can reply to you.");
-  await db.query("INSERT INTO enquiries (name, phone, email, message) VALUES ($1,$2,$3,$4)", [q.name, q.phone || null, q.email || null, q.message]);
-  email.enquiryReceived(q);
-  bump("enquiry");
+  await db.query("INSERT INTO enquiries (name, phone, email, message, kind) VALUES ($1,$2,$3,$4,$5)", [q.name, q.phone || null, q.email || null, q.message, kind]);
+  email.enquiryReceived(q, kind);
+  bump(kind === "group" ? "group_enquiry" : "enquiry");
   res.status(201).json({ ok: true });
 }));
 
