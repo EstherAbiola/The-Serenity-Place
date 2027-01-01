@@ -255,4 +255,41 @@ function extraPayment(x) {
   });
 }
 
-module.exports = { provider, sendEmail, sendSafe, bookingConfirmation, paymentReceipt, applicationReceived, payslip, extraPayment };
+
+function loginLocked(user, ip) {
+  const staff = notifyAddress();
+  if (!staff) return;
+  sendSafe("login_locked", {
+    to: staff,
+    subject: `Security: ${user.name}'s login was locked`,
+    html: layout("A staff login was locked", `<p style="font-size:15px">Someone entered the wrong password 5 times in a row for <b>${esc(user.name)}</b> (${esc(user.email)}). The login is locked for 15 minutes.</p>
+      <p style="font-size:14px;color:#6b7262">If this wasn't ${esc(user.name.split(" ")[0])}, reset their password in the staff portal (Team tab). Device address: ${esc(ip || "unknown")}.</p>`),
+    text: `${user.name}'s login was locked after 5 wrong passwords. If this wasn't them, reset their password in the staff portal.`,
+  });
+}
+
+function enquiryReceived(q) {
+  if (isEmail(q.email)) {
+    sendSafe("enquiry_received", {
+      to: q.email,
+      subject: "We received your message",
+      html: layout(`Thank you, ${q.name.split(" ")[0]}`, `<p style="font-size:15px">We've received your message and will get back to you soon${q.phone ? ` on ${esc(q.phone)} or by email` : ""}.</p>
+        <p style="font-size:14px;color:#6b7262;border-left:3px solid #e2dccd;padding-left:10px">${esc(q.message).replace(/\n/g, "<br>")}</p>`),
+      text: `We've received your message and will get back to you soon.`,
+    });
+  }
+  const staff = notifyAddress();
+  if (staff) sendSafe("enquiry_alert", { to: staff, subject: `Website enquiry from ${q.name}`, html: layout("New website enquiry", table([row("Name", esc(q.name)), row("Phone", esc(q.phone || "—")), row("Email", esc(q.email || "—"))]) + `<p style="font-size:14px">${esc(q.message).replace(/\n/g, "<br>")}</p>`) });
+}
+
+function waitlistWelcome(w, unsubscribeUrl) {
+  sendSafe("waitlist_welcome", {
+    to: w.email,
+    subject: "You're on the Serenity Place list",
+    html: layout(`You're on the list${w.name ? ", " + w.name.split(" ")[0] : ""}`, `<p style="font-size:15px">Thank you for your interest in Serenity Place Residences. We'll email you when we open and when new rooms become available to book.</p>
+      <p style="font-size:12px;color:#6b7262">Changed your mind? <a href="${esc(unsubscribeUrl)}" style="color:#5a7037">Remove me from this list</a>.</p>`),
+    text: `You're on the Serenity Place list. We'll email you when we open. To be removed: ${unsubscribeUrl}`,
+  });
+}
+
+module.exports = { loginLocked, enquiryReceived, waitlistWelcome, provider, sendEmail, sendSafe, bookingConfirmation, paymentReceipt, applicationReceived, payslip, extraPayment };

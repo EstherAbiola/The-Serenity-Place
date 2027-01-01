@@ -38,6 +38,7 @@ function csv(rows, columns) {
 function sendCsv(res, filename, text) {
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Cache-Control", "private, no-store");
   res.send("﻿" + text); // BOM so Excel reads ₦ and accents correctly
 }
 

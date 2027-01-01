@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Careers · Serenity Place Residences</title>
 <meta name="description" content="Work with Serenity Place Residences. See open roles and apply online.">
+<meta name="theme-color" content="#344323">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="Careers · Serenity Place Residences">
+<meta property="og:description" content="Join our team: see open roles and apply online.">
+<meta property="og:image" content="/assets/og-image.jpg">
 <script>
 (function(){ var t=null; try{ t=localStorage.getItem('sp-theme'); }catch(e){}
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
@@ -45,6 +51,9 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .ok{background:var(--green-l);color:var(--heading);padding:16px;border-radius:12px}
 .hp{position:absolute;left:-9999px}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-block}
+.check{display:flex;gap:10px;font-size:13.5px;color:var(--muted);align-items:flex-start}
+.check a{color:var(--green);font-weight:600}
 </style>
 </head>
 <body>
@@ -70,18 +79,26 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
     <div class="field"><label>Your experience</label><textarea name="experience" rows="4" placeholder="Past jobs, how long, and anything else we should know"></textarea></div>
     <div class="field"><label>CV (optional: PDF, Word or photo, up to 2 MB)</label><input type="file" name="cv" accept=".pdf,.doc,.docx,image/*"></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="check"><input type="checkbox" name="consent"> I agree that Serenity Place may store and use my details and CV to consider me for this and similar roles. Unsuccessful applicants' CVs are deleted after 6 months. See the <a href="/privacy" target="_blank">privacy policy</a>.</label>
+    <div data-captcha></div>
     <div class="err" id="err"></div>
     <button class="btn">Send application</button>
   </form>
 </main>
-<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences · Pristine Living. Peaceful Stays.</div></footer>
+<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences · Pristine Living. Peaceful Stays.<a href="/privacy">Privacy policy</a><a href="/terms">Terms</a></div></footer>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('#yr').textContent=new Date().getFullYear();
 async function api(path,opts={}){ const r=await fetch('/api'+path,{headers:{'Content-Type':'application/json'},...opts}); let d={}; try{d=await r.json()}catch{} if(!r.ok) throw new Error(d.error||'Something went wrong. Please try again.'); return d; }
+let CAPTCHA_ID=null; const OPENED=Date.now();
 (async()=>{
   try{
+    api('/config').then(c=>{
+      fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:'view',k:'Careers page',r:document.referrer||''})}).catch(()=>{});
+      if(c.turnstile_site_key){ window.spCap=()=>{ CAPTCHA_ID=turnstile.render('[data-captcha]',{sitekey:c.turnstile_site_key}); };
+        const sc=document.createElement('script'); sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=spCap'; document.head.appendChild(sc); }
+    }).catch(()=>{});
     const {jobs}=await api('/careers/jobs');
     if(!jobs.length){ $('#jobs').innerHTML='<div class="job"><p>There are no open roles right now. Please check back soon.</p></div>'; $('#apply').style.display='none'; return; }
     $('#jobs').innerHTML=jobs.map(j=>`<div class="job"><h3>${esc(j.title)}</h3>${j.description?`<p>${esc(j.description)}</p>`:''}${j.requirements?`<p><b>Requirements:</b> ${esc(j.requirements)}</p>`:''}<button class="btn" type="button" data-job="${j.id}">Apply for this role</button></div>`).join('');
@@ -92,11 +109,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-job]'); i
 const readFile=f=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(new Error('Could not read that file.')); r.readAsDataURL(f); });
 $('#apply').onsubmit=async e=>{ e.preventDefault(); const f=e.target; $('#err').textContent=''; const btn=f.querySelector('button.btn:last-of-type'); btn.disabled=true;
   try{
+    if(!f.consent.checked) throw new Error('Please tick the box to agree to how we use your details.');
     let cv=null, cv_name=null; const file=f.cv.files[0];
     if(file){ if(file.size>2*1024*1024) throw new Error('Your CV is larger than 2 MB. Please attach a smaller file.'); cv=await readFile(file); cv_name=file.name; }
-    await api('/careers/apply',{method:'POST',body:JSON.stringify({job_id:f.job_id.value,name:f.name.value,phone:f.phone.value,email:f.email.value,location:f.location.value,experience:f.experience.value,cv,cv_name,website:f.website.value})});
+    await api('/careers/apply',{method:'POST',body:JSON.stringify({job_id:f.job_id.value,name:f.name.value,phone:f.phone.value,email:f.email.value,location:f.location.value,experience:f.experience.value,cv,cv_name,website:f.website.value,consent:true,t:Date.now()-OPENED,captcha:CAPTCHA_ID!=null&&window.turnstile?turnstile.getResponse(CAPTCHA_ID):undefined})});
     f.outerHTML=`<div class="ok" style="margin-bottom:50px"><b>Thank you!</b> Your application has been sent. If you're shortlisted, we'll contact you by phone or WhatsApp.</div>`;
-  }catch(err){ $('#err').textContent=err.message; btn.disabled=false; }
+  }catch(err){ $('#err').textContent=err.message; btn.disabled=false; if(CAPTCHA_ID!=null&&window.turnstile) turnstile.reset(CAPTCHA_ID); }
 };
 </script>
 </body>

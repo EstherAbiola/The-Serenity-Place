@@ -5,6 +5,7 @@ const db = require("./db");
 const booking = require("./booking");
 const { requireRole } = require("./auth");
 const email = require("./email");
+const { passwordProblem } = require("./security");
 
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const ANY = requireRole("owner", "manager", "staff");
@@ -221,8 +222,9 @@ router.post("/bookings/:ref/cancel", MANAGERS, h(async (req, res) => {
 
 // Team accounts (owner only, until the owner dashboard is built).
 router.get("/team", OWNER, h(async (req, res) => {
-  const { rows } = await db.query("SELECT id, name, email, role, active, created_at FROM users ORDER BY role, name");
-  res.json({ users: rows });
+  const { rows } = await db.query("SELECT id, name, email, role, active, created_at, last_login_at, locked_until FROM users ORDER BY role, name");
+  const now = new Date();
+  res.json({ users: rows.map((u) => ({ ...u, locked: !!(u.locked_until && new Date(u.locked_until) > now) })) });
 }));
 
 router.post("/team", OWNER, h(async (req, res) => {
@@ -232,7 +234,8 @@ router.post("/team", OWNER, h(async (req, res) => {
   const password = String(req.body?.password || "");
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new booking.BookingError("Enter a name and a valid email.");
   if (!["staff", "manager"].includes(role)) throw new booking.BookingError("Role must be staff or manager.");
-  if (password.length < 8) throw new booking.BookingError("Temporary password must be at least 8 characters.");
+  const problem = passwordProblem(password, { name, email });
+  if (problem) throw new booking.BookingError("Temporary password: " + problem);
   const exists = await db.query("SELECT id FROM users WHERE email = $1", [email]);
   if (exists.rows.length) throw new booking.BookingError("Someone already uses that email.", 409);
   await db.query("INSERT INTO users (name, email, password_hash, role) VALUES ($1,$2,$3,$4)", [name, email, await bcrypt.hash(password, 10), role]);
@@ -242,16 +245,35 @@ router.post("/team", OWNER, h(async (req, res) => {
 router.post("/team/:id/password", OWNER, h(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const password = String(req.body?.password || "");
-  if (password.length < 8) throw new booking.BookingError("Temporary password must be at least 8 characters.");
-  const r = await db.query("UPDATE users SET password_hash = $2 WHERE id = $1 AND role <> 'owner' RETURNING id", [id, await bcrypt.hash(password, 10)]);
-  if (!r.rows.length) throw new booking.BookingError("Team member not found.", 404);
+  const { rows: u } = await db.query("SELECT name, email FROM users WHERE id = $1 AND role <> 'owner'", [id]);
+  if (!u.length) throw new booking.BookingError("Team member not found.", 404);
+  const problem = passwordProblem(password, u[0]);
+  if (problem) throw new booking.BookingError("Temporary password: " + problem);
+  // New password also unlocks the login and logs them out of every device.
+  await db.query(
+    "UPDATE users SET password_hash = $2, failed_logins = 0, locked_until = NULL, token_version = COALESCE(token_version, 0) + 1 WHERE id = $1",
+    [id, await bcrypt.hash(password, 10)]
+  );
+  res.json({ ok: true });
+}));
+
+router.post("/team/:id/unlock", OWNER, h(async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  await db.query("UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = $1", [id]);
+  res.json({ ok: true });
+}));
+
+router.post("/team/:id/logout", OWNER, h(async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (id === req.user.id) throw new booking.BookingError("Use Log out to end your own session.");
+  await db.query("UPDATE users SET token_version = COALESCE(token_version, 0) + 1 WHERE id = $1", [id]);
   res.json({ ok: true });
 }));
 
 router.post("/team/:id/active", OWNER, h(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (id === req.user.id) throw new booking.BookingError("You can't deactivate your own account.");
-  await db.query("UPDATE users SET active = $1 WHERE id = $2 AND role <> 'owner'", [!!req.body?.active, id]);
+  await db.query("UPDATE users SET active = $1, token_version = COALESCE(token_version, 0) + 1 WHERE id = $2 AND role <> 'owner'", [!!req.body?.active, id]);
   res.json({ ok: true });
 }));
 
