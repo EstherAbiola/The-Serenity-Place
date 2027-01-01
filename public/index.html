@@ -423,7 +423,7 @@ body.booking main{display:none}
             <label><input type="checkbox" name="interests" value="exec"> Executive rooms</label>
           </div>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <label class="check"><input type="checkbox" name="consent"> I agree to receive emails from Serenity Place Residences, as set out in the <a href="/privacy" target="_blank">privacy policy</a>.</label>
+          <label class="check"><input type="checkbox" name="consent"><span> I agree to receive emails from Serenity Place Residences, as set out in the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
           <div class="cf-box" data-captcha></div>
           <div class="errmsg" id="werr"></div>
           <button class="btn btn-primary" type="submit">Notify me</button>
@@ -450,7 +450,7 @@ body.booking main{display:none}
         <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email"></div>
         <div class="field"><label>Message</label><textarea name="message" rows="4" required></textarea></div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="check"><input type="checkbox" name="consent"> I agree that Serenity Place may use these details to reply to me, as set out in the <a href="/privacy" target="_blank">privacy policy</a>.</label>
+        <label class="check"><input type="checkbox" name="consent"><span> I agree that Serenity Place may use these details to reply to me, as set out in the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
         <div class="cf-box" data-captcha></div>
         <div class="errmsg" id="cerr"></div>
         <button class="btn btn-primary" type="submit">Send enquiry</button>
@@ -771,7 +771,7 @@ function renderStep(){
         <div class="field"><label>Purpose of visit (optional)</label><input name="purpose" placeholder="e.g. an event, business trip, visiting family" value="${d.purpose||''}"></div>
         <div class="field"><label>Special requests (optional)</label><textarea name="notes" rows="3">${d.notes||''}</textarea></div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="check"><input type="checkbox" name="agree" ${d.agree?'checked':''}> I agree to the <a href="/terms" target="_blank">terms, house rules and cancellation policy</a>, and will bring a valid photo ID at check-in. I've read how my details are used in the <a href="/privacy" target="_blank">privacy policy</a>.</label>
+        <label class="check"><input type="checkbox" name="agree" ${d.agree?'checked':''}><span> I agree to the <a href="/terms" target="_blank">terms, house rules and cancellation policy</a>, and will bring a valid photo ID at check-in. I've read how my details are used in the <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
         <div class="err" id="err"></div>
         <div class="actions"><button type="button" class="btn btn-ghost" id="back2">Back</button><button class="btn btn-primary">Review booking</button></div>
       </form>`;
