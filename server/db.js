@@ -168,9 +168,9 @@ const SEED = {
       description: "A clean, secure bunk in a shared room. Ideal for solo travellers, groups and anyone travelling on a budget." },
     { id: "dorm4", name: "Shared Dorm · 4 Bed", unit: "bed", base_price: 15000, capacity_label: "1 guest per bed", tag: "Popular", sort_order: 2,
       description: "A quieter shared room with fewer bunks. Good for small groups or friends travelling together." },
-    { id: "private", name: "Private Standard Room", unit: "room", base_price: 30000, capacity_label: "Up to 2 guests", tag: "Coming soon", coming_soon: true, sort_order: 3,
+    { id: "private", name: "Private Standard Room", unit: "room", base_price: 30000, capacity_label: "1 guest per bed", tag: "Coming soon", coming_soon: true, sort_order: 3,
       description: "Private rooms with en-suite bathrooms are planned for a later phase." },
-    { id: "exec", name: "Executive Room", unit: "room", base_price: 0, capacity_label: "Up to 2 guests", tag: "Coming soon", coming_soon: true, sort_order: 4,
+    { id: "exec", name: "Executive Room", unit: "room", base_price: 0, capacity_label: "1 guest per bed", tag: "Coming soon", coming_soon: true, sort_order: 4,
       description: "Premium rooms with upgraded finishes are in our next phase." },
   ],
   // name, type, gender, beds, how many beds held back for walk-ins
