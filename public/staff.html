@@ -14,7 +14,7 @@
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t); })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--surface:#fff;--heading:#344323;--res:#f3efe2;--hover-line:#c9cfb8;--green:#5a7037;--green-d:#344323;--green-l:#e9eedf;--gold:#e5a93e;--coral:#e9784d;--cream:#faf7f0;--sand:#f2ecdf;--ink:#26301b;--muted:#6b7262;--line:#e2dccd;--red:#b4502b;--red-l:#fbe6dc;--amber:#8a5a0c;--amber-l:#fdf1dc;--blue:#2d5d8a;--blue-l:#e3edf6}
 html[data-theme="dark"]{color-scheme:dark;--surface:#212a1b;--heading:#e9e3cd;--res:#2b3424;
@@ -390,6 +390,9 @@ section.on{display:block}
       <div class="h"><div><h2>Inbox</h2><div class="sub">Messages from the website contact form, and people waiting to hear when we open.</div></div><button class="btn ghost" data-refresh>Refresh</button></div>
       <div class="chips" id="inboxStatus" style="margin-bottom:10px"></div>
       <div class="list" id="enqList"></div>
+      <h3 class="h3s">Guest reviews</h3>
+      <div class="sub" style="margin-bottom:8px">Reviews appear on the website only after the owner chooses “Show on website”.</div>
+      <div class="list" id="revInbox"></div>
       <h3 class="h3s">“Notify me” list</h3>
       <div class="sub" id="wlSummary" style="margin-bottom:8px"></div>
       <div class="list" id="wlList"></div>
@@ -509,6 +512,20 @@ section.on{display:block}
       <h3 class="h3s">Revenue target</h3>
       <form class="set-card" id="setRevTarget"><div class="row"><div class="field"><label>Default monthly revenue target (₦)</label><input name="amount" inputmode="numeric" placeholder="e.g. 3000000"></div><button class="btn">Save</button></div>
         <div class="sub">Used in the monthly profit statement. You can also set a different target for a single month on the Dashboard.</div></form>
+      <h3 class="h3s">Price reviews &amp; guest notices</h3>
+      <div class="set-card" id="prWrap">
+        <div class="sub">Guests are told when they book that prices may be reviewed upward. After you raise a price or add a peak period above, upcoming bookings that now cost more appear here. Tick the ones to update: each guest gets a formal email with the new price, the difference and their balance.</div>
+        <div id="prList"></div>
+        <div class="field"><label>Reason shown in the email (optional)</label><input id="prNote" placeholder="e.g. Peak period rates for the December holidays"></div>
+        <div class="row"><button type="button" class="btn" id="prApply">Update prices and email guests</button><button type="button" class="btn ghost" id="prRefresh">Check again</button></div>
+      </div>
+      <div class="set-card" style="margin-top:10px">
+        <b>Tell guests about peak periods</b>
+        <div class="sub" id="pnInfo"></div>
+        <div class="field"><label>Message (optional)</label><input id="pnNote" placeholder="e.g. Book early: beds fill quickly during these dates"></div>
+        <label class="toggle"><input type="checkbox" id="pnWait"> Also email the “Notify me” list</label>
+        <div class="row"><button type="button" class="btn" id="pnSend">Email peak period prices</button></div>
+      </div>
       <h3 class="h3s">Expense approvals</h3>
       <form class="set-card" id="setGeneral"><div class="row"><div class="field"><label>Manager expenses above this need your approval (₦)</label><input name="expense_approval_limit" inputmode="numeric"></div>
         <div class="field"><label>Flag a repeat repair if the same item in the same room was fixed within (days)</label><input name="repeat_window_days" type="number" min="1" max="365"></div><button class="btn">Save</button></div>
@@ -523,18 +540,17 @@ section.on{display:block}
       <div class="period"><input type="date" id="actFrom"><input type="date" id="actTo"><select id="actUser"><option value="">Everyone</option></select>
         <label class="toggle"><input type="checkbox" id="actProblems"> Only problems</label><a class="btn ghost" id="actCsv">Download (Excel/CSV)</a></div>
       <div class="list" id="actList"></div>
-      <h3 class="h3s">Booking protection</h3>
+      <h3 class="h3s">Booking limits</h3>
       <form class="set-card" id="secForm">
-        <div class="sub">Online reservations are free, so these limits stop one person or a bot from filling the house with fake bookings. Walk-in bookings by staff are not limited.</div>
+        <div class="sub">Bookings open about 3 months ahead for everyone. The per-guest limits apply to online reservations only and stop one person or a bot from filling the house.</div>
         <div class="row">
           <div class="field"><label>Upcoming online reservations per guest (same email or phone)</label><input name="online_max_active" type="number" min="1" max="20"></div>
           <div class="field"><label>Beds per online reservation</label><input name="online_max_beds" type="number" min="1" max="40"></div>
-          <div class="field"><label>How far ahead guests can reserve (days)</label><input name="online_max_days_ahead" type="number" min="7" max="730"></div>
+          <div class="field"><label>How far ahead anyone can book, online or walk-in (days)</label><input name="booking_max_days_ahead" type="number" min="7" max="730"></div>
         </div>
-        <label class="toggle"><input type="checkbox" name="auto_noshow"> Release unpaid online reservations automatically if the guest hasn't arrived by the end of the check-in day</label>
         <h3 style="font-size:19px;margin-top:6px">Privacy clean-up</h3>
+        <div class="sub">Job applications and CVs are kept on file.</div>
         <div class="row">
-          <div class="field"><label>Delete CVs of applicants we didn't hire after (months)</label><input name="cv_retention_months" type="number" min="1" max="36"></div>
           <div class="field"><label>Delete answered website messages after (months)</label><input name="enquiry_retention_months" type="number" min="1" max="60"></div>
         </div>
         <button class="btn" style="justify-self:start">Save</button>
@@ -606,7 +622,7 @@ async function start(user){
   $('#whoName').innerHTML=`<span class="av">${esc(initials)}</span><span class="txt"><span class="nm">${esc(user.name)}</span><small>${ROLE[user.role]||esc(user.role)}</small></span>`;
   $('#loginView').classList.add('hide'); $('#appView').classList.remove('hide'); $('#appFoot').classList.remove('hide');
   $$('#tabs [data-roles]').forEach(b=>b.classList.toggle('hide',!b.dataset.roles.split(' ').includes(user.role)));
-  const cfg=await api('/config'); TODAY=cfg.today; TYPES=cfg.room_types.filter(t=>!t.coming_soon); window.CFG_PEAKS=cfg.peak_periods;
+  const cfg=await api('/config'); TODAY=cfg.today; window.MAX_AHEAD=cfg.max_days_ahead||90; TYPES=cfg.room_types.filter(t=>!t.coming_soon); window.CFG_PEAKS=cfg.peak_periods;
   initNewForm(); $('#boardStart').value=TODAY;
   show(location.hash.slice(1)||'today');
   if(user.role!=='staff') api('/inbox/enquiries').then(e=>{ $('#inboxDot').textContent=e.new_count?`(${e.new_count})`:''; }).catch(()=>{});
@@ -749,7 +765,7 @@ function initNewForm(){
   const f=$('#newForm');
   f.beds.innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join('');
   f.room_type_id.innerHTML=TYPES.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-  f.checkin.value=TODAY; f.checkin.min=TODAY; f.checkout.value=addDays(TODAY,1); f.checkout.min=addDays(TODAY,1);
+  f.checkin.value=TODAY; f.checkin.min=TODAY; f.checkin.max=addDays(TODAY,window.MAX_AHEAD||90); f.checkout.value=addDays(TODAY,1); f.checkout.min=addDays(TODAY,1);
   ['checkin','checkout','beds','gender','room_type_id'].forEach(n=>f[n].addEventListener('change',newPrice));
   f.checkin.addEventListener('change',()=>{ f.checkout.min=addDays(f.checkin.value,1); if(f.checkout.value<=f.checkin.value) f.checkout.value=addDays(f.checkin.value,1); });
   newPrice();
@@ -806,13 +822,14 @@ async function loadInbox(){
   $('#inboxDot').textContent=e.new_count?`(${e.new_count})`:'';
   $('#inboxStatus').innerHTML=[['new','New'],['replied','Replied'],['closed','Closed'],['','All']].map(([k,l])=>`<button type="button" class="chip ${k===inboxFilter?'on':''}" data-inbox="${k}">${l}${k?` (${counts[k]||0})`:''}</button>`).join('');
   const list=e.enquiries.filter(x=>!inboxFilter||x.status===inboxFilter);
-  $('#enqList').innerHTML=list.length?list.map(x=>`<div class="bk"><div class="row"><div><div class="nm">${esc(x.name)} ${x.status==='new'?'<span class="badge b-pending">New</span>':x.status==='replied'?'<span class="badge b-confirmed">Replied</span>':'<span class="badge b-checked_out">Closed</span>'}</div>
+  $('#enqList').innerHTML=list.length?list.map(x=>`<div class="bk"><div class="row"><div><div class="nm">${esc(x.name)} ${x.kind==='group'?'<span class="badge b-checked_in">Group</span> ':''}${x.status==='new'?'<span class="badge b-pending">New</span>':x.status==='replied'?'<span class="badge b-confirmed">Replied</span>':'<span class="badge b-checked_out">Closed</span>'}</div>
       <div class="meta">${when(x.created_at)}${x.phone?' · '+esc(x.phone):''}${x.email?' · '+esc(x.email):''}</div>
       <p style="margin-top:6px;white-space:pre-wrap">${esc(x.message)}</p>${x.note?`<div class="sub">Note: ${esc(x.note)}${x.handled_by_name?' · '+esc(x.handled_by_name):''}</div>`:''}</div>
     <div class="acts">${x.phone?`<a class="btn ghost" href="${waLink(x.phone)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="tel:${esc(x.phone.replace(/[^+\d]/g,''))}">Call</a>`:''}${x.email?`<a class="btn ghost" href="mailto:${esc(x.email)}?subject=${encodeURIComponent('Your message to Serenity Place')}">Email</a>`:''}
       ${x.status!=='replied'?`<button class="btn" data-act="enqStatus" data-s="replied" data-id="${x.id}">Mark replied</button>`:''}${x.status!=='closed'?`<button class="btn ghost" data-act="enqStatus" data-s="closed" data-id="${x.id}">Close</button>`:''}</div></div></div>`).join('')
     :`<div class="empty">No ${inboxFilter?({new:'new',replied:'replied',closed:'closed'}[inboxFilter]+' ')
     :''}messages.</div>`;
+  loadReviewsInbox().catch(()=>{});
   const w=await api('/inbox/waitlist');
   $('#wlSummary').innerHTML=`${w.total} ${w.total===1?'person':'people'} on the list${w.total?' · '+Object.entries(w.counts).map(([k,n])=>`${esc(w.labels[k]||k)}: ${n}`).join(' · '):''}${ME.role==='owner'&&w.total?` · <a href="/api/inbox/waitlist.csv">Download (Excel/CSV)</a>`:''}`;
   $('#wlList').innerHTML=w.people.slice(0,200).map(p=>`<div class="bk"><div class="row"><div><div class="nm">${esc(p.name||p.email)}</div><div class="meta">${esc(p.email)}${p.phone?' · '+esc(p.phone):''} · ${String(p.interests||'').split(',').map(i=>esc(w.labels[i]||i)).join(', ')} · joined ${fmtY(String(p.created_at).slice(0,10))}</div></div>
@@ -823,7 +840,7 @@ document.addEventListener('click',e=>{ const c=e.target.closest('[data-inbox]');
 /* ---------- security & privacy (owner) ---------- */
 async function loadSecurityTab(){
   const s=await api('/owner/settings/security');
-  const f=$('#secForm'); ['online_max_active','online_max_beds','online_max_days_ahead','cv_retention_months','enquiry_retention_months'].forEach(k=>f[k].value=s[k]); f.auto_noshow.checked=s.auto_noshow;
+  const f=$('#secForm'); ['online_max_active','online_max_beds','booking_max_days_ahead','enquiry_retention_months'].forEach(k=>f[k].value=s[k]);
   $('#secStatus').innerHTML=[
     ['Login key',s.session_secret?'Set':'Temporary',s.session_secret?'Staff stay logged in after updates':'Add SESSION_SECRET in GoDaddy so staff stay logged in after each update'],
     ['Robot check',s.turnstile?'On':'Off',s.turnstile?'Cloudflare Turnstile on public forms':'Optional: add Turnstile keys in GoDaddy'],
@@ -842,8 +859,8 @@ async function loadActivity(){
 }
 ['#actFrom','#actTo','#actUser','#actProblems'].forEach(id=>document.addEventListener('change',e=>{ if(e.target.matches(id)) loadActivity().catch(err=>flash(err.message)); }));
 $('#secForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target;
-  try{ await post('/owner/settings/security',{online_max_active:f.online_max_active.value,online_max_beds:f.online_max_beds.value,online_max_days_ahead:f.online_max_days_ahead.value,
-    auto_noshow:f.auto_noshow.checked,cv_retention_months:f.cv_retention_months.value,enquiry_retention_months:f.enquiry_retention_months.value}); flash('Saved.'); }
+  try{ await post('/owner/settings/security',{online_max_active:f.online_max_active.value,online_max_beds:f.online_max_beds.value,booking_max_days_ahead:f.booking_max_days_ahead.value,
+    enquiry_retention_months:f.enquiry_retention_months.value}); flash('Saved.'); }
   catch(err){ flash(err.message); } });
 
 /* ---------- website visits on the dashboard ---------- */
@@ -855,6 +872,35 @@ async function loadVisits(){
   const line=(l,val)=>`<div class="rowline"><span>${esc(l)}</span><b>${esc(String(val))}</b></div>`;
   $('#visitFunnel').innerHTML=[['Opened booking',t.book_start],['Entered details',t.book_details],['Reached review',t.book_review],['Reserved',t.booked]].map(([l,n])=>line(l,n)).join('');
   $('#visitSources').innerHTML=(v.sources.map(x=>line(x.name,x.n)).join('')||'<div class="sub">No visits yet.</div>')+(v.devices.length?'<div class="sub" style="margin-top:6px">'+v.devices.map(x=>`${esc(x.name)}: ${x.n}`).join(' · ')+'</div>':'');
+}
+
+/* ---------- price reviews & peak notices (owner, in Settings) ---------- */
+async function loadPriceReview(){
+  const d=await api('/owner/price-review');
+  $('#prList').innerHTML=d.bookings.length?`<label class="toggle"><input type="checkbox" id="prAll" checked> Select all (${d.bookings.length})</label>`+d.bookings.map(b=>`<label class="bk" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:10px 14px"><input type="checkbox" data-pr="${esc(b.ref)}" checked style="margin-top:4px">
+      <span><b>${esc(b.ref)}</b> · ${esc(b.guest_name)} · ${fmt(b.checkin)} → ${fmt(b.checkout)} · ${b.beds} bed${b.beds>1?'s':''}<br><span class="sub">${money(b.old_amount)} → <b>${money(b.new_amount)}</b> (+${money(b.difference)}) · paid ${money(b.paid)}${b.guest_email?'':' · <span style="color:var(--red)">no email: tell them by phone</span>'}</span></span></label>`).join('')
+    :'<div class="sub" style="padding:6px 0">No upcoming bookings are affected by the current prices.</div>';
+  $('#prApply').disabled=!d.bookings.length;
+  const all=$('#prAll'); if(all) all.onchange=()=>$$('[data-pr]').forEach(x=>x.checked=all.checked);
+  const n=await api('/owner/peak-notice');
+  $('#pnInfo').innerHTML=n.peaks.length?`Sends the upcoming peak periods and prices (${n.peaks.map(p=>esc(p.name)).join(', ')}) to ${n.guests} guest${n.guests===1?'':'s'} with upcoming bookings${n.waitlist?`, and optionally the ${n.waitlist} on the “Notify me” list`:''}.`:'Add an upcoming peak period above first.';
+  $('#pnSend').disabled=!n.peaks.length;
+}
+$('#prRefresh').onclick=()=>loadPriceReview().catch(e=>flash(e.message));
+$('#prApply').onclick=()=>{ const refs=$$('[data-pr]:checked').map(x=>x.dataset.pr); if(!refs.length) return flash('Tick at least one booking.');
+  actionForm(`Update ${refs.length} booking${refs.length>1?'s':''}?`,'<p class="sub">Each booking gets its new price, and each guest with an email gets a formal price update showing the difference and balance to pay. This can\'t be undone from here.</p>','Update and email',
+    async()=>{ const r=await post('/owner/price-review/apply',{refs,note:$('#prNote').value}); flash(`${r.updated} updated, ${r.emailed} emailed${r.without_email?`, ${r.without_email} without email`:''}.`); loadPriceReview(); }); };
+$('#pnSend').onclick=()=>actionForm('Email peak period prices?','<p class="sub">Each guest gets one email listing the peak periods and prices, with a reminder that prices may be reviewed upward.</p>','Send emails',
+  async()=>{ const r=await post('/owner/peak-notice',{note:$('#pnNote').value,include_waitlist:$('#pnWait').checked}); flash(`${r.sent} email${r.sent===1?'':'s'} sent.`); });
+
+/* ---------- guest reviews (Inbox) ---------- */
+async function loadReviewsInbox(){
+  const d=await api('/inbox/reviews');
+  const st=s=>s==='approved'?'<span class="badge b-confirmed">On website</span>':s==='hidden'?'<span class="badge b-cancelled">Hidden</span>':'<span class="badge b-pending">Waiting</span>';
+  $('#revInbox').innerHTML=d.reviews.length?d.reviews.map(r=>`<div class="bk"><div class="row"><div><div class="nm">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)} ${esc(r.name)} ${st(r.status)}</div>
+    <div class="meta">${when(r.created_at)}${r.ref?' · '+esc(r.ref):''}${r.stay_month?' · stayed '+esc(r.stay_month):''}</div>${r.comment?`<p style="margin-top:6px;white-space:pre-wrap">${esc(r.comment)}</p>`:''}${r.reply?`<div class="sub">Your reply: ${esc(r.reply)}</div>`:''}</div>
+    ${ME.role==='owner'?`<div class="acts">${r.status!=='approved'?`<button class="btn" data-act="revSet" data-s="approved" data-id="${r.id}" data-reply="${esc(r.reply||'')}">Show on website</button>`:''}${r.status!=='hidden'?`<button class="btn ghost" data-act="revSet" data-s="hidden" data-id="${r.id}" data-reply="${esc(r.reply||'')}">Hide</button>`:''}<button class="btn ghost" data-act="revSet" data-s="${esc(r.status)}" data-id="${r.id}" data-reply="${esc(r.reply||'')}">Reply</button></div>`:''}</div></div>`).join('')
+    :'<div class="empty">No reviews yet. Guests get a review link by email after they check out.</div>';
 }
 
 /* ---------- HR documents ---------- */
@@ -1027,7 +1073,7 @@ $('#expForm').onsubmit=async e=>{ e.preventDefault(); const f=e.target; $('#expE
 /* ---------- settings (owner) ---------- */
 let SET=null;
 function setErr(m){ $('#setErr').textContent=m||''; if(m) window.scrollTo({top:0,behavior:'smooth'}); }
-async function loadSettings(){ SET=await api('/owner/settings'); renderSettings(); loadTeamSettings(); }
+async function loadSettings(){ SET=await api('/owner/settings'); renderSettings(); loadTeamSettings(); loadPriceReview().catch(()=>{}); }
 function renderSettings(){
   const types=SET.room_types, open=types.filter(t=>!t.coming_soon);
   $('#setTypes').innerHTML=types.map(t=>`<form class="set-card" data-type="${esc(t.id)}">
@@ -1070,7 +1116,7 @@ function renderSettings(){
   $('#addRoom').room_type_id.innerHTML=types.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   $('#setGeneral').expense_approval_limit.value=SET.expense_approval_limit; $('#setGeneral').repeat_window_days.value=SET.repeat_window_days;
 }
-async function saveSet(path,body,msg){ setErr(''); try{ SET=await post(path,body); renderSettings(); flash(msg||'Saved.'); }catch(err){ setErr(err.message); renderSettings(); } }
+async function saveSet(path,body,msg){ setErr(''); try{ SET=await post(path,body); renderSettings(); flash(msg||'Saved.'); loadPriceReview().catch(()=>{}); }catch(err){ setErr(err.message); renderSettings(); } }
 function flash(m){ const n=document.createElement('div'); n.className='ok'; n.textContent=m; n.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2)'; document.body.appendChild(n); setTimeout(()=>n.remove(),2200); }
 $('#s-settings').addEventListener('submit',e=>{ const f=e.target; e.preventDefault();
   if(f.dataset.type) return saveSet('/owner/room-types/'+f.dataset.type,{name:f.name.value,base_price:f.base_price.value,coming_soon:!f.open.checked},'Price saved.');
@@ -1447,6 +1493,9 @@ document.addEventListener('click',async e=>{
     if(act==='unlockUser'){ await post(`/staff/team/${el.dataset.id}/unlock`); flash('Login unlocked.'); return loadTeam(); }
     if(act==='logoutUser') return actionForm(`Log ${esc(el.dataset.name)} out everywhere?`,'<p class="sub">They are logged out on every phone and computer straight away, and can log in again with their password. Use this if a phone is lost or shared.</p>','Log out everywhere',
         async()=>{ await post(`/staff/team/${el.dataset.id}/logout`); flash('Logged out everywhere.'); });
+    if(act==='revSet') return actionForm(el.dataset.s==='approved'?'Show this review on the website?':el.dataset.s==='hidden'?'Hide this review?':'Reply to this review',
+        `<div class="field"><label>Public reply from Serenity Place (optional)</label><input name="reply" value="${esc(el.dataset.reply||'')}" placeholder="e.g. Thank you, we hope to welcome you back soon"></div>`,'Save',
+        async f=>{ await post(`/inbox/reviews/${el.dataset.id}`,{status:el.dataset.s,reply:f.get('reply')}); });
     if(act==='enqStatus') return actionForm(el.dataset.s==='replied'?'Mark as replied':'Close this message','<div class="field"><label>Note (optional)</label><input name="note" placeholder="e.g. Called back, booked 2 beds"></div>','Save',
         async f=>{ await post(`/inbox/enquiries/${el.dataset.id}`,{status:el.dataset.s,note:f.get('note')}); });
     if(act==='wlDelete') return actionForm('Remove from the list?','<p class="sub">Their details are deleted. Use this when someone asks to be removed.</p>','Remove',

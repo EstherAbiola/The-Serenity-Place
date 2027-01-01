@@ -18,13 +18,15 @@ const LABELS = [
   [/^POST \/staff\/team\/(\d+)\/unlock$/, "Unlocked a team member's login (user #$1)"],
   [/^POST \/staff\/team\/(\d+)\/logout$/, "Logged a team member out of all devices (user #$1)"],
   [/^POST \/owner\/settings\/general$/, "Changed general settings"],
-  [/^POST \/owner\/settings\/security$/, "Changed booking protection or privacy settings"],
   [/^POST \/owner\/room-types\/(.+)$/, "Changed price or details for $1"],
   [/^POST \/owner\/peaks\/(\d+)\/delete$/, "Deleted a peak period"],
   [/^POST \/owner\/peaks/, "Changed peak periods"],
   [/^POST \/owner\/rooms/, "Changed rooms or walk-in reserve"],
   [/^POST \/owner\/beds/, "Changed a bed"],
   [/^POST \/owner\/statement\/target$/, "Set a revenue target"],
+  [/^POST \/owner\/price-review\/apply$/, "Applied a price review and emailed guests"],
+  [/^POST \/owner\/peak-notice$/, "Emailed guests the peak period prices"],
+  [/^POST \/owner\/settings\/security$/, "Changed booking limits or privacy settings"],
   [/^GET \/owner\/export\/(.+)$/, "Downloaded $1"],
   [/^GET \/owner\/backup/, "Downloaded a full data backup"],
   [/^GET \/owner\/activity\.csv$/, "Downloaded the activity log"],
@@ -62,6 +64,7 @@ const LABELS = [
   [/^POST \/inbox\/enquiries\/(\d+)/, "Updated website enquiry #$1"],
   [/^POST \/inbox\/waitlist\/(\d+)\/delete$/, "Removed someone from the waitlist (#$1)"],
   [/^GET \/inbox\/waitlist\.csv$/, "Downloaded the waitlist"],
+  [/^POST \/inbox\/reviews\/(\d+)$/, "Approved, hid or replied to guest review #$1"],
 ];
 
 // GET requests worth recording (downloads and sensitive views). Everything else logged is a change.
@@ -90,7 +93,7 @@ async function record({ userId = null, userName = null, action, detail = null, i
 // Express middleware for /api: records the request once it has finished.
 function middleware(req, res, next) {
   const path = req.path;
-  const interesting = req.method !== "GET" ? !/^\/(auth\/(login|logout)|track|enquiry|waitlist|bookings|careers\/apply)$/.test(path) : SENSITIVE_GET.test(path);
+  const interesting = req.method !== "GET" ? !/^\/(auth\/(login|logout)|track|enquiry|waitlist|bookings|careers\/apply|reviews)$/.test(path) : SENSITIVE_GET.test(path);
   if (!interesting) return next();
   res.on("finish", () => {
     if (!req.user && req.method === "GET") return;

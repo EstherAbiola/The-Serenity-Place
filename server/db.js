@@ -148,7 +148,9 @@ async function migrate() {
     ["users", "locked_until", "TIMESTAMPTZ"],              // login locked until this time
     ["users", "token_version", "INTEGER"],                 // bumped to log someone out everywhere
     ["users", "last_login_at", "TIMESTAMPTZ"],
-    ["applications", "cv_deleted_at", "TIMESTAMPTZ"],      // CV removed under the privacy retention rule
+    ["applications", "cv_deleted_at", "TIMESTAMPTZ"],      // (no longer used: CVs are kept)
+    ["enquiries", "kind", "TEXT"],                         // 'contact' or 'group'
+    ["bookings", "review_token", "TEXT"],                  // secret for the "review your stay" link
   ];
   for (const [table, col, type] of added) {
     try {

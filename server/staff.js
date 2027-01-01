@@ -202,7 +202,14 @@ router.post("/bookings/:ref/checkout", ANY, h(async (req, res) => {
   // An early departure frees the remaining nights.
   const tomorrow = new Date(booking.todayLagos() + "T00:00:00Z"); tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   await setStatus(b, "checked_out", req.user.id, null, { releaseFrom: booking.todayLagos() < db.toISODate(b.checkout) ? tomorrow.toISOString().slice(0, 10) : null });
-  res.json(await booking.getBooking(b.ref));
+  const full = await booking.getBooking(b.ref);
+  // Ask the guest for a review (private link, one review per stay).
+  try {
+    const base = process.env.PUBLIC_URL || `${req.protocol}://${req.get("host")}`;
+    const url = await require("./reviews").reviewLink(b.ref, base);
+    if (url) email.reviewRequest(full, url);
+  } catch (e) { console.error("[reviews]", e.message); }
+  res.json(full);
 }));
 
 router.post("/bookings/:ref/no-show", ANY, h(async (req, res) => {

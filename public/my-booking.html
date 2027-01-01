@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My booking · Serenity Place Residences</title>
+<meta name="description" content="Look up your Serenity Place reservation with your booking reference and email.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#344323">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+(function(){ var t=null; try{ t=localStorage.getItem('sp-theme'); }catch(e){}
+  if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t); })();
+</script>
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--green:#5a7037;--green-d:#344323;--green-l:#e9eedf;--gold:#e5a93e;--coral:#e9784d;--cream:#faf7f0;--sand:#f2ecdf;--ink:#26301b;--muted:#6b7262;--line:#e2dccd;--surface:#fff;--heading:#344323;--amber-bg:#fff6e3;--amber:#8a5a0c}
+html[data-theme="dark"]{color-scheme:dark;--green:#6b8540;--green-l:#2c3823;--cream:#141911;--sand:#1b2216;--ink:#ebe7da;--muted:#a6ac9b;--line:#353f2d;--surface:#212a1b;--heading:#e9e3cd;--amber-bg:#2b2515;--amber:#f0c46a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;font-size:15.5px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;color:var(--heading);font-weight:600;line-height:1.15}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--heading);letter-spacing:.14em;font-size:14px}
+.brand img{width:38px;height:38px;object-fit:contain}
+html[data-theme="dark"] .brand img{background:#faf7f0;border-radius:50%;padding:2px}
+.back{color:var(--green);font-weight:600;font-size:14px;text-decoration:none}
+main{padding:44px 0 60px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--coral);font-weight:600}
+h1{font-size:clamp(36px,5vw,52px);margin:6px 0 10px}
+h2{font-size:27px;margin:34px 0 8px}
+h3{font-size:21px;margin:20px 0 6px}
+p,li{margin:8px 0} ul{padding-left:22px}
+a{color:var(--green)}
+.meta{color:var(--muted);font-size:14px}
+.draft{background:var(--amber-bg);border:1.5px dashed var(--gold);color:var(--amber);border-radius:12px;padding:14px 16px;margin:18px 0 8px;font-size:14px}
+.ph{background:var(--sand);border-radius:4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink);width:100%;min-height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:600px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;font-size:13.5px;color:var(--muted);align-items:flex-start}
+.check input{margin-top:4px;width:18px;height:18px;flex:none}
+.err{color:#b4502b;font-size:14px;min-height:18px} html[data-theme="dark"] .err{color:#f0a07f}
+.okbox{background:var(--green-l);color:var(--heading);padding:16px;border-radius:12px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:15px;min-height:48px}
+button.btn:disabled{opacity:.6}
+.hp{position:absolute!important;left:-9999px!important}
+.stars{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:36px;line-height:1;color:var(--line);cursor:pointer}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+.stars input:focus-visible+label{outline:2px solid var(--green);border-radius:4px}
+.rowline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rowline span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-block}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><b>SERENITY PLACE</b></a><a class="back" href="/">← Back to site</a></div></header>
+<main class="wrap">
+<div class="eyebrow">Your reservation</div>
+<h1>My booking</h1>
+<p>Look up your booking with the reference from your confirmation email (it starts with SP-) and the email address you booked with.</p>
+<div class="card">
+<form id="mform" novalidate>
+  <div class="two"><div class="field"><label for="m-ref">Booking reference</label><input id="m-ref" name="ref" placeholder="SP-XXXXXX" autocapitalize="characters" required></div>
+  <div class="field"><label for="m-email">Email</label><input id="m-email" name="email" type="email" autocomplete="email" required></div></div>
+  <div class="err" id="merr" role="alert"></div>
+  <button class="btn" type="submit">Find my booking</button>
+</form>
+<div id="mres"></div>
+</div>
+<script>
+(function(){ const f=document.getElementById('mform'), out=document.getElementById('mres');
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=n=>'\u20a6'+Number(n||0).toLocaleString('en-NG');
+  const fd=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const ST={pending:'Reserved, payment due on arrival',confirmed:'Paid and confirmed',checked_in:'Checked in',checked_out:'Completed',cancelled:'Cancelled',no_show:'Did not arrive',expired:'Expired',needs_attention:'Please contact us'};
+  const q=new URLSearchParams(location.search); if(q.get('ref')) f.ref.value=q.get('ref');
+  f.onsubmit=async e=>{ e.preventDefault(); const err=document.getElementById('merr'); err.textContent=''; out.innerHTML='';
+    const ref=f.ref.value.trim().toUpperCase(), em=f.email.value.trim();
+    if(!ref||!em) return err.textContent='Please enter your booking reference and email.';
+    const btn=f.querySelector('button'); btn.disabled=true;
+    try{ const r=await fetch('/api/bookings/'+encodeURIComponent(ref)+'?email='+encodeURIComponent(em)); const b=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(r.status===404?"We couldn't find a booking with that reference and email. Check both and try again.":(b.error||'Something went wrong.'));
+      const paid=(b.payments||[]).filter(p=>p.status==='success').reduce((s,p)=>s+p.amount,0), bal=Math.max(0,b.amount-paid);
+      out.innerHTML=`<h2 style="margin-top:22px">${esc(b.ref)}</h2>
+        <div class="rowline"><span>Status</span><b>${esc(ST[b.status]||b.status)}</b></div>
+        <div class="rowline"><span>Guest</span><b>${esc(b.guest.name)}</b></div>
+        <div class="rowline"><span>Room</span><b>${esc(b.room_type.name)} \u00b7 ${b.beds} bed${b.beds>1?'s':''}</b></div>
+        ${b.allocation&&b.allocation.length?`<div class="rowline"><span>Beds</span><b>${b.allocation.map(a=>esc(a.room)+' '+esc(a.bed)).join(', ')}</b></div>`:''}
+        <div class="rowline"><span>Check-in</span><b>${fd(b.checkin)}, from 2:00 PM</b></div>
+        <div class="rowline"><span>Check-out</span><b>${fd(b.checkout)}, by 12:00 noon</b></div>
+        <div class="rowline"><span>Total</span><b>${money(b.amount)}</b></div>
+        <div class="rowline"><span>Paid</span><b>${money(paid)}</b></div>
+        ${['cancelled','no_show','expired','checked_out'].includes(b.status)?'':`<div class="rowline"><span>Balance to pay</span><b>${money(bal)}</b></div>`}
+        <p class="note" style="margin-top:12px">Need to change or cancel? Contact us with your reference and we'll help. Prices may be reviewed upward before your stay; if they are, we'll email you the difference.</p>
+        <p><a class="btn ghost" href="/#contact">Contact us</a></p>`;
+    }catch(x){ err.textContent=x.message; }
+    btn.disabled=false; };
+})();
+</script>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences. All rights reserved.<a href="/my-booking">My booking</a><a href="/groups">Groups</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; house rules</a><a href="/careers">Careers</a></div></footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+</body>
+</html>

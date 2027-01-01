@@ -13,7 +13,7 @@
   if(t!=='light'&&t!=='dark') t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   document.documentElement.setAttribute('data-theme',t); })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--green:#5a7037;--green-d:#344323;--green-l:#e9eedf;--gold:#e5a93e;--coral:#e9784d;--cream:#faf7f0;--sand:#f2ecdf;--ink:#26301b;--muted:#6b7262;--line:#e2dccd;--surface:#fff;--heading:#344323;--amber-bg:#fff6e3;--amber:#8a5a0c}
 html[data-theme="dark"]{color-scheme:dark;--green:#6b8540;--green-l:#2c3823;--cream:#141911;--sand:#1b2216;--ink:#ebe7da;--muted:#a6ac9b;--line:#353f2d;--surface:#212a1b;--heading:#e9e3cd;--amber-bg:#2b2515;--amber:#f0c46a}
@@ -42,6 +42,27 @@ td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertic
 th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;margin:6px 8px 0 0}
 .btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink);width:100%;min-height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:600px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;font-size:13.5px;color:var(--muted);align-items:flex-start}
+.check input{margin-top:4px;width:18px;height:18px;flex:none}
+.err{color:#b4502b;font-size:14px;min-height:18px} html[data-theme="dark"] .err{color:#f0a07f}
+.okbox{background:var(--green-l);color:var(--heading);padding:16px;border-radius:12px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:15px;min-height:48px}
+button.btn:disabled{opacity:.6}
+.hp{position:absolute!important;left:-9999px!important}
+.stars{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:36px;line-height:1;color:var(--line);cursor:pointer}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+.stars input:focus-visible+label{outline:2px solid var(--green);border-radius:4px}
+.rowline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rowline span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
 footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-block}
 </style>
@@ -94,7 +115,7 @@ footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-b
 <tr><th>Information</th><th>How long</th></tr>
 <tr><td>Bookings and payment records</td><td><span class="ph">[6 years]</span>, for accounting and tax</td></tr>
 <tr><td>Messages sent through our contact form</td><td>12 months after we've dealt with them</td></tr>
-<tr><td>CVs of applicants we don't hire</td><td>6 months, then the CV is deleted automatically</td></tr>
+<tr><td>Job applications and CVs</td><td>Kept on file for future roles. Ask us at any time and we'll delete yours</td></tr>
 <tr><td>Updates list</td><td>Until you unsubscribe (every email has a one-click link)</td></tr>
 <tr><td>Staff system activity records</td><td><span class="ph">[2 years]</span></td></tr>
 </table>
@@ -122,7 +143,7 @@ footer a{color:var(--muted);margin-left:12px;white-space:nowrap;display:inline-b
 <h2>10. Changes to this policy</h2>
 <p>If we change this policy we'll update the date at the top of this page. For important changes, we'll tell guests with upcoming reservations by email.</p>
 </main>
-<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences. All rights reserved.<a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; house rules</a><a href="/careers">Careers</a></div></footer>
+<footer><div class="wrap">© <span id="yr"></span> Serenity Place Residences. All rights reserved.<a href="/my-booking">My booking</a><a href="/groups">Groups</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms &amp; house rules</a><a href="/careers">Careers</a></div></footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
 </body>
 </html>

@@ -106,6 +106,8 @@ async function sendWithResend(input) {
 const provider = () => (process.env.RESEND_API_KEY ? "resend" : "godaddy");
 
 const BRAND = "Serenity Place Residences";
+// Shown wherever a price is quoted: prices can be reviewed upward before the stay.
+const PRICE_NOTE = "Please note: prices may be reviewed upward before your stay, for example for peak periods. If the price for your dates goes up, we'll email you the new price and the difference to pay.";
 const money = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtDate = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -177,8 +179,9 @@ function bookingConfirmation(b) {
       row("Nights", b.nights),
       row("Total", money(b.amount)),
       row(paid >= b.amount ? "Paid" : "To pay on arrival", paid >= b.amount ? money(paid) : money(b.amount - paid) + " (cash, POS or transfer)"),
-    ])}`);
-  const text = `Reservation ${b.ref}\n${b.room_type.name}, ${b.beds} bed(s)\nCheck-in ${b.checkin} from 2pm, check-out ${b.checkout} by noon\nTotal ${money(b.amount)}${paid >= b.amount ? " (paid)" : " to pay on arrival"}\nBring a valid photo ID.`;
+    ])}
+    <p style="font-size:12.5px;color:#6b7262;margin-top:14px">${esc(PRICE_NOTE)}</p>`);
+  const text = `${PRICE_NOTE}\n\nReservation ${b.ref}\n${b.room_type.name}, ${b.beds} bed(s)\nCheck-in ${b.checkin} from 2pm, check-out ${b.checkout} by noon\nTotal ${money(b.amount)}${paid >= b.amount ? " (paid)" : " to pay on arrival"}\nBring a valid photo ID.`;
   sendSafe("booking_confirmation", { to: b.guest.email, subject, html, text });
   const staff = notifyAddress();
   if (staff) sendSafe("booking_alert", { to: staff, subject: `New reservation ${b.ref}: ${b.guest.name}`, html: layout("New reservation", table([row("Guest", esc(b.guest.name)), row("Phone", esc(b.guest.phone)), row("Stay", `${fmtDate(b.checkin)} → ${fmtDate(b.checkout)}`), row("Beds", `${b.beds} · ${esc(b.room_type.name)}`), row("Amount", money(b.amount))])) });
@@ -268,7 +271,7 @@ function loginLocked(user, ip) {
   });
 }
 
-function enquiryReceived(q) {
+function enquiryReceived(q, kind = "contact") {
   if (isEmail(q.email)) {
     sendSafe("enquiry_received", {
       to: q.email,
@@ -279,7 +282,7 @@ function enquiryReceived(q) {
     });
   }
   const staff = notifyAddress();
-  if (staff) sendSafe("enquiry_alert", { to: staff, subject: `Website enquiry from ${q.name}`, html: layout("New website enquiry", table([row("Name", esc(q.name)), row("Phone", esc(q.phone || "—")), row("Email", esc(q.email || "—"))]) + `<p style="font-size:14px">${esc(q.message).replace(/\n/g, "<br>")}</p>`) });
+  if (staff) sendSafe("enquiry_alert", { to: staff, subject: `${kind === "group" ? "Group booking request" : "Website enquiry"} from ${q.name}`, html: layout("New website enquiry", table([row("Name", esc(q.name)), row("Phone", esc(q.phone || "—")), row("Email", esc(q.email || "—"))]) + `<p style="font-size:14px">${esc(q.message).replace(/\n/g, "<br>")}</p>`) });
 }
 
 function waitlistWelcome(w, unsubscribeUrl) {
@@ -292,4 +295,61 @@ function waitlistWelcome(w, unsubscribeUrl) {
   });
 }
 
-module.exports = { loginLocked, enquiryReceived, waitlistWelcome, provider, sendEmail, sendSafe, bookingConfirmation, paymentReceipt, applicationReceived, payslip, extraPayment };
+// Formal notice that a booking's price has been reviewed upward.
+function priceReview(b, { oldAmount, newAmount, paid, note }) {
+  if (!b || !isEmail(b.guest.email)) return false;
+  const diff = newAmount - oldAmount;
+  const balance = Math.max(0, newAmount - paid);
+  sendSafe("price_review", {
+    to: b.guest.email,
+    subject: `Price update for your reservation ${b.ref}`,
+    html: layout(`Dear ${b.guest.name.split(" ")[0]}, a price update for your stay`, `
+      <p style="font-size:15px">As mentioned when you booked, our prices may be reviewed upward before a stay. The price for your dates has been updated${note ? ": " + esc(note) : "."}</p>
+      ${table([
+        row("Booking", esc(b.ref)),
+        row("Stay", `${fmtDate(b.checkin)} → ${fmtDate(b.checkout)} · ${b.beds} bed${b.beds > 1 ? "s" : ""}`),
+        row("Previous price", money(oldAmount)),
+        row("New price", money(newAmount)),
+        row("Difference", money(diff)),
+        row("Already paid", money(paid)),
+        row("Balance to pay", money(balance)),
+      ])}
+      <p style="font-size:14px;margin-top:14px">Please pay the balance before or on arrival. If you have any questions, reply to this email or call us on ${esc(CONTACT.phone)}.</p>`),
+    text: `Price update for ${b.ref}: previous ${money(oldAmount)}, new ${money(newAmount)}, difference ${money(diff)}, balance to pay ${money(balance)}.${note ? " " + note : ""}`,
+  });
+  return true;
+}
+
+// Formal notice of peak periods and their prices.
+function peakNotice(to, name, peaks, note, unsubscribeUrl) {
+  if (!isEmail(to)) return false;
+  const rows = peaks.map((p) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e2dccd;font-size:14px"><b>${esc(p.name)}</b><br><span style="color:#6b7262">${fmtDate(p.start_date)} to ${fmtDate(p.end_date)}</span></td>
+    <td style="padding:8px 0;border-bottom:1px solid #e2dccd;font-size:14px;text-align:right">${p.prices.map((x) => `${esc(x.name)}: <b>${money(x.price)}</b>`).join("<br>")}</td></tr>`).join("");
+  sendSafe("peak_notice", {
+    to,
+    subject: "Peak period prices at Serenity Place",
+    html: layout(`${name ? "Dear " + esc(name.split(" ")[0]) + ", our" : "Our"} peak periods`, `
+      <p style="font-size:15px">We'd like to let you know our peak periods ahead of time. During these dates, the following prices per bed per night apply:</p>
+      <table style="width:100%;border-collapse:collapse">${rows}</table>
+      ${note ? `<p style="font-size:14px;margin-top:12px">${esc(note)}</p>` : ""}
+      <p style="font-size:13px;color:#6b7262;margin-top:12px">${esc(PRICE_NOTE)}</p>
+      ${unsubscribeUrl ? `<p style="font-size:12px;color:#6b7262">Don't want these emails? <a href="${esc(unsubscribeUrl)}" style="color:#5a7037">Remove me from this list</a>.</p>` : ""}`),
+    text: `Our peak periods: ${peaks.map((p) => `${p.name} (${p.start_date} to ${p.end_date})`).join("; ")}. ${PRICE_NOTE}`,
+  });
+  return true;
+}
+
+function reviewRequest(b, url) {
+  if (!b || !isEmail(b.guest.email)) return;
+  sendSafe("review_request", {
+    to: b.guest.email,
+    subject: "How was your stay at Serenity Place?",
+    html: layout(`Thank you for staying with us, ${b.guest.name.split(" ")[0]}`, `
+      <p style="font-size:15px">We hope you had a peaceful stay. Would you take a minute to tell us how it went? Your review helps other guests and helps us improve.</p>
+      <p style="margin:18px 0"><a href="${esc(url)}" style="background:#5a7037;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;display:inline-block">Review your stay</a></p>
+      <p style="font-size:12px;color:#6b7262">This link is just for your booking ${esc(b.ref)}.</p>`),
+    text: `Thank you for staying with us. Review your stay: ${url}`,
+  });
+}
+
+module.exports = { reviewRequest, PRICE_NOTE, priceReview, peakNotice, loginLocked, enquiryReceived, waitlistWelcome, provider, sendEmail, sendSafe, bookingConfirmation, paymentReceipt, applicationReceived, payslip, extraPayment };
