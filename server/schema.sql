@@ -272,3 +272,48 @@ CREATE TABLE IF NOT EXISTS staff_documents (
   uploaded_by INTEGER REFERENCES users(id),
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Activity log: logins and every change made in the staff portal.
+CREATE TABLE IF NOT EXISTS audit_log (
+  id         SERIAL PRIMARY KEY,
+  at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  user_id    INTEGER,
+  user_name  TEXT,
+  action     TEXT NOT NULL,
+  detail     TEXT,
+  ip         TEXT,
+  outcome    TEXT NOT NULL DEFAULT 'ok'           -- ok, denied, failed
+);
+
+-- Messages from the website contact form.
+CREATE TABLE IF NOT EXISTS enquiries (
+  id         SERIAL PRIMARY KEY,
+  name       TEXT NOT NULL,
+  phone      TEXT,
+  email      TEXT,
+  message    TEXT NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'new',          -- new, replied, closed
+  handled_by INTEGER REFERENCES users(id),
+  note       TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- "Notify me" list: people who want to hear when we open or when new rooms launch.
+CREATE TABLE IF NOT EXISTS waitlist (
+  id          SERIAL PRIMARY KEY,
+  name        TEXT,
+  email       TEXT NOT NULL UNIQUE,
+  phone       TEXT,
+  interests   TEXT,                                -- comma-separated: opening, private, exec
+  token       TEXT NOT NULL,                       -- for the unsubscribe link
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Website visits, counted per day without cookies or personal data.
+CREATE TABLE IF NOT EXISTS site_stats (
+  day   DATE NOT NULL,
+  event TEXT NOT NULL,
+  item  TEXT NOT NULL DEFAULT '',
+  n     INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, event, item)
+);

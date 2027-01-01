@@ -58,6 +58,15 @@ Optional settings (`.env.example`):
 | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | Send email through Resend instead of GoDaddy's gateway. |
 | `CONTACT_PHONE`, `CONTACT_ADDRESS` | Shown at the bottom of emails. |
 
+## Security & privacy
+
+- **Logins:** passwords need 10+ characters with a letter and a number, and can't be common or contain the person's name. Five wrong passwords lock a login for 15 minutes (the owner can unlock it in Team). Changing or resetting a password logs that person out on every other device; the owner can also log someone out everywhere.
+- **Activity log** (owner → Security): every login, failed login, change and sensitive download, with a CSV export.
+- **Fake-booking protection:** per guest (email or phone) limits on upcoming online reservations, beds per reservation and how far ahead; unpaid online reservations are released automatically after the check-in day. A hidden bot trap and a too-fast-form check run on every public form; Cloudflare Turnstile switches on when its keys are set.
+- **Browser protection headers:** Content-Security-Policy, HSTS (on HTTPS), X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy.
+- **Privacy:** privacy policy and terms pages (drafts to approve), consent boxes on every form, CVs of unsuccessful applicants deleted after 6 months and answered messages after 12 (owner can change both), one-click unsubscribe, owner backup download (passwords never included).
+- **Website visits** are counted per day without cookies or personal data (owner → Dashboard).
+
 ## API (so far)
 
 | Method | Path | Who |

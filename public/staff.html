@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Staff Portal · Serenity Place Residences</title>
+<meta name="theme-color" content="#344323">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <script>
 /* Light / dark theme: the visitor's saved choice, otherwise their device setting. Runs before paint. */
 (function(){ var t=null; try{ t=localStorage.getItem('sp-theme'); }catch(e){}
@@ -239,7 +242,7 @@ section.on{display:block}
     <div class="field"><label>Setup code</label><input name="code" placeholder="e.g. 7F3A-91C2" autocomplete="off" required></div>
     <div class="field"><label>Your name</label><input name="name" required></div>
     <div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required></div>
-    <div class="field"><label>Password (8+ characters)</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="field"><label>Password (10+ characters, with a letter and a number)</label><input name="password" type="password" minlength="10" autocomplete="new-password" required></div>
     <div class="err" id="setupErr"></div>
     <button class="btn gold" style="justify-content:center;padding:12px">Create owner account</button>
   </form>
@@ -264,9 +267,11 @@ section.on{display:block}
       <button data-tab="dashboard" class="hide" data-roles="owner">Dashboard</button>
       <button data-tab="expenses" class="hide" data-roles="owner manager">Expenses</button>
       <button data-tab="payroll" class="hide" data-roles="owner manager">Payroll</button>
+      <button data-tab="inbox" class="hide" data-roles="owner manager">Inbox <span id="inboxDot"></span></button>
       <button data-tab="careers" class="hide" data-roles="owner manager">Careers</button>
       <button data-tab="settings" class="hide" data-roles="owner">Settings</button>
       <button data-tab="team" class="hide" id="teamTab" data-roles="owner">Team</button>
+      <button data-tab="security" class="hide" data-roles="owner">Security</button>
     </nav>
 
     <section id="s-today" class="on">
@@ -381,6 +386,15 @@ section.on{display:block}
       </div>
     </section>
 
+    <section id="s-inbox">
+      <div class="h"><div><h2>Inbox</h2><div class="sub">Messages from the website contact form, and people waiting to hear when we open.</div></div><button class="btn ghost" data-refresh>Refresh</button></div>
+      <div class="chips" id="inboxStatus" style="margin-bottom:10px"></div>
+      <div class="list" id="enqList"></div>
+      <h3 class="h3s">“Notify me” list</h3>
+      <div class="sub" id="wlSummary" style="margin-bottom:8px"></div>
+      <div class="list" id="wlList"></div>
+    </section>
+
     <section id="s-careers">
       <div class="h"><div><h2>Job applications</h2><div class="sub">From the Careers page on the website.</div></div></div>
       <div class="chips" id="appStatus" style="margin-bottom:10px"></div>
@@ -400,6 +414,13 @@ section.on{display:block}
       <div class="two" style="margin-top:12px">
         <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Money in</h3><div class="rows" id="dashMoney"></div></div>
         <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Expenses</h3><div class="rows" id="dashExp"></div></div>
+      </div>
+      <h3 class="h3s">Website visits</h3>
+      <div class="sub" style="margin-bottom:8px">Counted without cookies or personal data. Shows the last 30 days.</div>
+      <div class="grid" id="visitStats"></div>
+      <div class="two" style="margin-top:12px">
+        <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Booking steps</h3><div class="rows" id="visitFunnel"></div></div>
+        <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Where visitors come from</h3><div class="rows" id="visitSources"></div></div>
       </div>
       <h3 class="h3s">Monthly profit statement</h3>
       <div class="period"><input type="month" id="stMonth"><button class="btn ghost" id="stTarget">Set revenue target</button><a class="btn ghost" id="stDl">Download 12 months (Excel/CSV)</a></div>
@@ -494,6 +515,35 @@ section.on{display:block}
         <div class="sub">Repeat repairs always come to you for review, whatever the amount, with the earlier fix shown side by side.</div></form>
     </section>
 
+    <section id="s-security">
+      <div class="h"><div><h2>Security &amp; privacy</h2><div class="sub">Who did what, protection against fake bookings, and your data.</div></div><button class="btn ghost" data-refresh>Refresh</button></div>
+      <div class="grid" id="secStatus"></div>
+      <h3 class="h3s">Activity log</h3>
+      <div class="sub" style="margin-bottom:8px">Every login, failed login, change and download of sensitive files in the staff portal.</div>
+      <div class="period"><input type="date" id="actFrom"><input type="date" id="actTo"><select id="actUser"><option value="">Everyone</option></select>
+        <label class="toggle"><input type="checkbox" id="actProblems"> Only problems</label><a class="btn ghost" id="actCsv">Download (Excel/CSV)</a></div>
+      <div class="list" id="actList"></div>
+      <h3 class="h3s">Booking protection</h3>
+      <form class="set-card" id="secForm">
+        <div class="sub">Online reservations are free, so these limits stop one person or a bot from filling the house with fake bookings. Walk-in bookings by staff are not limited.</div>
+        <div class="row">
+          <div class="field"><label>Upcoming online reservations per guest (same email or phone)</label><input name="online_max_active" type="number" min="1" max="20"></div>
+          <div class="field"><label>Beds per online reservation</label><input name="online_max_beds" type="number" min="1" max="40"></div>
+          <div class="field"><label>How far ahead guests can reserve (days)</label><input name="online_max_days_ahead" type="number" min="7" max="730"></div>
+        </div>
+        <label class="toggle"><input type="checkbox" name="auto_noshow"> Release unpaid online reservations automatically if the guest hasn't arrived by the end of the check-in day</label>
+        <h3 style="font-size:19px;margin-top:6px">Privacy clean-up</h3>
+        <div class="row">
+          <div class="field"><label>Delete CVs of applicants we didn't hire after (months)</label><input name="cv_retention_months" type="number" min="1" max="36"></div>
+          <div class="field"><label>Delete answered website messages after (months)</label><input name="enquiry_retention_months" type="number" min="1" max="60"></div>
+        </div>
+        <button class="btn" style="justify-self:start">Save</button>
+      </form>
+      <h3 class="h3s">Back up your data</h3>
+      <div class="set-card"><div class="sub">Download a complete copy of everything in the system (bookings, payments, staff, expenses, payroll and more). Passwords are never included. Keep it somewhere safe, such as a private Google Drive folder, because it contains personal information.</div>
+        <div class="row"><a class="btn ghost" href="/api/owner/backup.json">Download backup (without files)</a><a class="btn ghost" href="/api/owner/backup.json?files=1">Download backup with receipts, CVs and contracts</a></div></div>
+    </section>
+
     <section id="s-team">
       <div class="h"><div><h2>Team</h2><div class="sub">Give staff and managers their own login. They should change the temporary password later.</div></div></div>
       <div class="list" id="teamList"></div>
@@ -503,7 +553,7 @@ section.on{display:block}
       <form class="card form" id="teamForm" style="margin-top:16px">
         <h3 style="font-size:22px">Add a team member</h3>
         <div class="f2"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Email</label><input name="email" type="email" required></div></div>
-        <div class="f2"><div class="field"><label>Role</label><select name="role"><option value="staff">Front desk staff</option><option value="manager">Manager</option></select></div><div class="field"><label>Temporary password</label><input name="password" minlength="8" required></div></div>
+        <div class="f2"><div class="field"><label>Role</label><select name="role"><option value="staff">Front desk staff</option><option value="manager">Manager</option></select></div><div class="field"><label>Temporary password (10+ characters, letter and number)</label><input name="password" minlength="10" required></div></div>
         <div class="err" id="teamErr"></div>
         <button class="btn" style="justify-content:center">Add</button>
       </form>
@@ -559,6 +609,7 @@ async function start(user){
   const cfg=await api('/config'); TODAY=cfg.today; TYPES=cfg.room_types.filter(t=>!t.coming_soon); window.CFG_PEAKS=cfg.peak_periods;
   initNewForm(); $('#boardStart').value=TODAY;
   show(location.hash.slice(1)||'today');
+  if(user.role!=='staff') api('/inbox/enquiries').then(e=>{ $('#inboxDot').textContent=e.new_count?`(${e.new_count})`:''; }).catch(()=>{});
 }
 
 /* ---------- tabs ---------- */
@@ -568,7 +619,7 @@ function show(tab){
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $$('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+tab));
   history.replaceState(null,'','#'+tab);
-  Promise.resolve(({today:loadToday,upcoming:loadUpcoming,board:loadBoard,team:loadTeam,dashboard:loadDashboard,expenses:loadExpenses,settings:loadSettings,rota:loadRota,payroll:loadPayroll,careers:loadCareers,find:()=>$('#findQ').focus()}[tab]||(()=>{}))())
+  Promise.resolve(({today:loadToday,upcoming:loadUpcoming,board:loadBoard,team:loadTeam,dashboard:loadDashboard,expenses:loadExpenses,settings:loadSettings,rota:loadRota,payroll:loadPayroll,careers:loadCareers,inbox:loadInbox,security:loadSecurityTab,find:()=>$('#findQ').focus()}[tab]||(()=>{}))())
     .catch(err=>{ const sec=$('#s-'+tab); const n=document.createElement('div'); n.className='empty'; n.style.marginTop='10px'; n.textContent=err.message+' Tap Refresh to try again.'; sec.prepend(n); setTimeout(()=>n.remove(),6000); });
 }
 $('#tabs').onclick=e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.tab); };
@@ -741,11 +792,71 @@ async function loadTeam(){
   const docs=(await api('/hr/documents')).documents;
   const count=uid=>docs.filter(x=>x.user_id===uid&&x.status==='active').length;
   const warn=uid=>docs.some(x=>x.user_id===uid&&(x.expiry==='expired'||x.expiry==='soon'));
-  $('#teamList').innerHTML=d.users.map(u=>`<div class="bk"><div class="row"><div><div class="nm">${esc(u.name)}${u.active?'':' <span class="sub">(deactivated)</span>'}</div><div class="meta">${esc(u.email)} · ${esc(u.role)}</div></div>
+  $('#teamList').innerHTML=d.users.map(u=>`<div class="bk"><div class="row"><div><div class="nm">${esc(u.name)}${u.active?'':' <span class="sub">(deactivated)</span>'}</div><div class="meta">${esc(u.email)} · ${esc(u.role)} · ${u.last_login_at?'last login '+new Date(u.last_login_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never logged in'}${u.locked?' · <span class="badge b-no_show">Locked</span>':''}</div></div>
     <div class="acts"><button class="btn ghost" data-act="hrDocs" data-id="${u.id}" data-name="${esc(u.name)}">${warn(u.id)?'<span style="color:var(--red)">●</span> ':''}Documents (${count(u.id)})</button>
-    ${u.role==='owner'?'<span class="badge b-confirmed">Owner</span>':`<button class="btn ghost" data-act="resetPw" data-id="${u.id}" data-name="${esc(u.name)}">Reset password</button><button class="btn ${u.active?'red':'ghost'}" data-act="toggleUser" data-id="${u.id}" data-active="${u.active?0:1}">${u.active?'Deactivate':'Reactivate'}</button>`}</div></div></div>`).join('');
+    ${u.role==='owner'?'<span class="badge b-confirmed">Owner</span>':`${u.locked?`<button class="btn ghost" data-act="unlockUser" data-id="${u.id}">Unlock</button>`:''}<button class="btn ghost" data-act="resetPw" data-id="${u.id}" data-name="${esc(u.name)}">Reset password</button>${u.active?`<button class="btn ghost" data-act="logoutUser" data-id="${u.id}" data-name="${esc(u.name)}">Log out everywhere</button>`:''}<button class="btn ${u.active?'red':'ghost'}" data-act="toggleUser" data-id="${u.id}" data-active="${u.active?0:1}">${u.active?'Deactivate':'Reactivate'}</button>`}</div></div></div>`).join('');
   loadExpiring();
 }
+/* ---------- inbox: website messages and "notify me" list ---------- */
+let inboxFilter='new';
+const when=d=>new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+async function loadInbox(){
+  const e=await api('/inbox/enquiries');
+  const counts={new:0,replied:0,closed:0}; e.enquiries.forEach(x=>counts[x.status]=(counts[x.status]||0)+1);
+  $('#inboxDot').textContent=e.new_count?`(${e.new_count})`:'';
+  $('#inboxStatus').innerHTML=[['new','New'],['replied','Replied'],['closed','Closed'],['','All']].map(([k,l])=>`<button type="button" class="chip ${k===inboxFilter?'on':''}" data-inbox="${k}">${l}${k?` (${counts[k]||0})`:''}</button>`).join('');
+  const list=e.enquiries.filter(x=>!inboxFilter||x.status===inboxFilter);
+  $('#enqList').innerHTML=list.length?list.map(x=>`<div class="bk"><div class="row"><div><div class="nm">${esc(x.name)} ${x.status==='new'?'<span class="badge b-pending">New</span>':x.status==='replied'?'<span class="badge b-confirmed">Replied</span>':'<span class="badge b-checked_out">Closed</span>'}</div>
+      <div class="meta">${when(x.created_at)}${x.phone?' · '+esc(x.phone):''}${x.email?' · '+esc(x.email):''}</div>
+      <p style="margin-top:6px;white-space:pre-wrap">${esc(x.message)}</p>${x.note?`<div class="sub">Note: ${esc(x.note)}${x.handled_by_name?' · '+esc(x.handled_by_name):''}</div>`:''}</div>
+    <div class="acts">${x.phone?`<a class="btn ghost" href="${waLink(x.phone)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="tel:${esc(x.phone.replace(/[^+\d]/g,''))}">Call</a>`:''}${x.email?`<a class="btn ghost" href="mailto:${esc(x.email)}?subject=${encodeURIComponent('Your message to Serenity Place')}">Email</a>`:''}
+      ${x.status!=='replied'?`<button class="btn" data-act="enqStatus" data-s="replied" data-id="${x.id}">Mark replied</button>`:''}${x.status!=='closed'?`<button class="btn ghost" data-act="enqStatus" data-s="closed" data-id="${x.id}">Close</button>`:''}</div></div></div>`).join('')
+    :`<div class="empty">No ${inboxFilter?({new:'new',replied:'replied',closed:'closed'}[inboxFilter]+' ')
+    :''}messages.</div>`;
+  const w=await api('/inbox/waitlist');
+  $('#wlSummary').innerHTML=`${w.total} ${w.total===1?'person':'people'} on the list${w.total?' · '+Object.entries(w.counts).map(([k,n])=>`${esc(w.labels[k]||k)}: ${n}`).join(' · '):''}${ME.role==='owner'&&w.total?` · <a href="/api/inbox/waitlist.csv">Download (Excel/CSV)</a>`:''}`;
+  $('#wlList').innerHTML=w.people.slice(0,200).map(p=>`<div class="bk"><div class="row"><div><div class="nm">${esc(p.name||p.email)}</div><div class="meta">${esc(p.email)}${p.phone?' · '+esc(p.phone):''} · ${String(p.interests||'').split(',').map(i=>esc(w.labels[i]||i)).join(', ')} · joined ${fmtY(String(p.created_at).slice(0,10))}</div></div>
+    ${ME.role==='owner'?`<div class="acts"><button class="btn ghost" data-act="wlDelete" data-id="${p.id}">Remove</button></div>`:''}</div></div>`).join('')||'<div class="empty">Nobody has joined yet.</div>';
+}
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-inbox]'); if(c){ inboxFilter=c.dataset.inbox; loadInbox(); } });
+
+/* ---------- security & privacy (owner) ---------- */
+async function loadSecurityTab(){
+  const s=await api('/owner/settings/security');
+  const f=$('#secForm'); ['online_max_active','online_max_beds','online_max_days_ahead','cv_retention_months','enquiry_retention_months'].forEach(k=>f[k].value=s[k]); f.auto_noshow.checked=s.auto_noshow;
+  $('#secStatus').innerHTML=[
+    ['Login key',s.session_secret?'Set':'Temporary',s.session_secret?'Staff stay logged in after updates':'Add SESSION_SECRET in GoDaddy so staff stay logged in after each update'],
+    ['Robot check',s.turnstile?'On':'Off',s.turnstile?'Cloudflare Turnstile on public forms':'Optional: add Turnstile keys in GoDaddy'],
+    ['Security emails',s.notify_email?'On':'Off',s.notify_email?'Locked logins are emailed to you':'Add NOTIFY_EMAIL in GoDaddy to be told about locked logins'],
+  ].map(([l,v,x])=>`<div class="stat"><b>${v}</b><span>${l}</span><small>${esc(x)}</small></div>`).join('');
+  if(!$('#actFrom').value){ $('#actTo').value=TODAY||new Date().toISOString().slice(0,10); $('#actFrom').value=addDays($('#actTo').value,-6); }
+  await loadActivity();
+}
+async function loadActivity(){
+  const q=`from=${$('#actFrom').value}&to=${$('#actTo').value}&user=${$('#actUser').value}&outcome=${$('#actProblems').checked?'problems':''}`;
+  const d=await api('/owner/activity?'+q);
+  const cur=$('#actUser').value; $('#actUser').innerHTML='<option value="">Everyone</option>'+d.users.map(u=>`<option value="${u.id}" ${String(u.id)===cur?'selected':''}>${esc(u.name)}</option>`).join('');
+  $('#actCsv').href='/api/owner/activity.csv?'+q;
+  $('#actList').innerHTML=d.entries.length?d.entries.map(x=>`<div class="bk" style="padding:10px 14px"><div class="row"><div><div class="nm" style="font-size:14.5px">${x.outcome!=='ok'?'<span style="color:var(--red)">●</span> ':''}${esc(x.action)}</div>
+    <div class="meta">${when(x.at)} · ${esc(x.user_name||'Not logged in')}${x.detail?' · '+esc(x.detail):''}${x.ip?' · '+esc(x.ip):''}</div></div></div></div>`).join(''):'<div class="empty">Nothing recorded for these dates.</div>';
+}
+['#actFrom','#actTo','#actUser','#actProblems'].forEach(id=>document.addEventListener('change',e=>{ if(e.target.matches(id)) loadActivity().catch(err=>flash(err.message)); }));
+$('#secForm').addEventListener('submit',async e=>{ e.preventDefault(); const f=e.target;
+  try{ await post('/owner/settings/security',{online_max_active:f.online_max_active.value,online_max_beds:f.online_max_beds.value,online_max_days_ahead:f.online_max_days_ahead.value,
+    auto_noshow:f.auto_noshow.checked,cv_retention_months:f.cv_retention_months.value,enquiry_retention_months:f.enquiry_retention_months.value}); flash('Saved.'); }
+  catch(err){ flash(err.message); } });
+
+/* ---------- website visits on the dashboard ---------- */
+async function loadVisits(){
+  const v=await api('/owner/analytics?days=30'), t=v.totals;
+  const conv=t.views?Math.round(t.booked/t.views*1000)/10+'%':'—';
+  $('#visitStats').innerHTML=[['Visits',t.views,'page views'],['Reservations',t.booked,`made online · ${conv} of visits`],['Messages',t.enquiries,'contact form'],['Joined the list',t.waitlist,'“notify me”'],['WhatsApp / call taps',t.whatsapp+t.calls,`${t.whatsapp} WhatsApp · ${t.calls} call`],['Job applications',t.applications,'careers page']]
+    .map(([l,val,x])=>`<div class="stat"><b>${val}</b><span>${l}</span><small>${esc(x)}</small></div>`).join('');
+  const line=(l,val)=>`<div class="rowline"><span>${esc(l)}</span><b>${esc(String(val))}</b></div>`;
+  $('#visitFunnel').innerHTML=[['Opened booking',t.book_start],['Entered details',t.book_details],['Reached review',t.book_review],['Reserved',t.booked]].map(([l,n])=>line(l,n)).join('');
+  $('#visitSources').innerHTML=(v.sources.map(x=>line(x.name,x.n)).join('')||'<div class="sub">No visits yet.</div>')+(v.devices.length?'<div class="sub" style="margin-top:6px">'+v.devices.map(x=>`${esc(x.name)}: ${x.n}`).join(' · ')+'</div>':'');
+}
+
 /* ---------- HR documents ---------- */
 let HR_TYPES=null;
 const fmtY=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -818,6 +929,7 @@ const CHANNEL={online:'Website',walk_in:'Front desk'}, METHOD={cash:'Cash',pos:'
 /* ---------- dashboard (owner) ---------- */
 let dashP=null, dashStatus='';
 async function loadDashboard(){
+  loadVisits().catch(()=>{});
   if(!dashP) dashP=periodPicker($('#dashPeriod'),()=>loadDashboard());
   const {from,to}=dashP.get(); const q=`from=${from}&to=${to}`;
   const d=await api('/owner/summary?'+q);
@@ -1154,7 +1266,7 @@ async function loadCareers(){
     <div class="meta"><a href="tel:${esc(a.phone)}">${esc(a.phone)}</a>${a.email?' · '+esc(a.email):''}</div>
     ${a.experience?`<div style="font-size:14px;white-space:pre-wrap">${esc(a.experience)}</div>`:''}
     ${a.note?`<div class="meta">Note: ${esc(a.note)}</div>`:''}
-    <div class="acts">${a.has_cv?`<a class="btn ghost" href="/api/careers/applications/${a.id}/cv">Download CV</a>`:''}<a class="btn ghost" href="${waLink(a.phone)}" target="_blank" rel="noopener">WhatsApp</a>
+    <div class="acts">${a.has_cv?`<a class="btn ghost" href="/api/careers/applications/${a.id}/cv">Download CV</a>`:a.cv_deleted_at?'<span class="sub">CV deleted (privacy rule)</span>':''}<a class="btn ghost" href="${waLink(a.phone)}" target="_blank" rel="noopener">WhatsApp</a>
       ${['shortlisted','hired','rejected'].filter(s=>s!==a.status).map(s=>`<button class="btn ${s==='rejected'?'red':s==='hired'?'':'ghost'}" data-act="appStatus" data-id="${a.id}" data-s="${s}">${{shortlisted:'Shortlist',hired:'Hired',rejected:'Reject'}[s]}</button>`).join('')}</div></div>`,'No applications here yet.');
   $('#jobsWrap').classList.toggle('hide',ME.role!=='owner');
   if(ME.role==='owner'){ const j=await api('/careers/admin/jobs');
@@ -1227,7 +1339,8 @@ function openAccount(){
     <button type="button" class="btn ghost" id="saveBday" style="justify-self:start">Save birthday</button>
     <b style="margin-top:6px">Change password</b>
     <div class="field"><label>Current password</label><input name="current" type="password" autocomplete="current-password"></div>
-    <div class="field"><label>New password (8+ characters)</label><input name="next" type="password" minlength="8" autocomplete="new-password" required></div>`,'Change password',
+    <div class="field"><label>New password (10+ characters, with a letter and a number)</label><input name="next" type="password" minlength="10" autocomplete="new-password" required></div>
+    <div class="sub">Changing your password logs you out on every other phone or computer.</div>`,'Change password',
     async f=>{ await post('/auth/password',{current_password:f.get('current'),new_password:f.get('next')}); flash('Password changed.'); });
   $('#acctLogout').onclick=async()=>{ await post('/auth/logout'); location.reload(); };
   $('#saveBday').onclick=async()=>{ try{ await post('/team/birthday',{birthday:readBirthday(new FormData($('#actForm')))}); ME_TEAM=null; flash('Birthday saved.'); closeModal(); if($('#tabs .on').dataset.tab==='today') loadToday(); }catch(err){ $('#actErr').textContent=err.message; } };
@@ -1328,9 +1441,16 @@ document.addEventListener('click',async e=>{
         async f=>{ const file=f.get('receipt'); const receipt=file&&file.size?await shrinkImage(file):null; await post(`/team/payroll/${el.dataset.id}/pay`,{method:f.get('method'),reference:f.get('reference'),receipt}); flash('Marked as paid. A payslip is emailed if they have an email.'); });
     if(act==='appStatus'){ const s=el.dataset.s; return actionForm({shortlisted:'Shortlist applicant',hired:'Mark as hired',rejected:'Reject applicant'}[s],`<div class="field"><label>Note (optional)</label><input name="note" placeholder="e.g. Interview Tue 10am"></div>`,'Save',
         async f=>{ await post(`/careers/applications/${el.dataset.id}/status`,{status:s,note:f.get('note')}); }); }
-    if(act==='resetPw') return actionForm(`Reset password for ${esc(el.dataset.name)}`,'<p class="sub">Give them this temporary password; they can change it under My account (tap their name at the top).</p><div class="field"><label>Temporary password</label><input name="password" minlength="8" required></div>','Reset',
+    if(act==='resetPw') return actionForm(`Reset password for ${esc(el.dataset.name)}`,'<p class="sub">Give them this temporary password; they can change it under My account (tap their name at the top).</p><div class="field"><label>Temporary password (10+ characters, letter and number)</label><input name="password" minlength="10" required></div><p class="sub">This also unlocks their login and logs them out everywhere.</p>','Reset',
         async f=>{ await post(`/staff/team/${el.dataset.id}/password`,{password:f.get('password')}); flash('Password reset.'); });
     if(act==='toggleUser'){ await post(`/staff/team/${el.dataset.id}/active`,{active:el.dataset.active==='1'}); return loadTeam(); }
+    if(act==='unlockUser'){ await post(`/staff/team/${el.dataset.id}/unlock`); flash('Login unlocked.'); return loadTeam(); }
+    if(act==='logoutUser') return actionForm(`Log ${esc(el.dataset.name)} out everywhere?`,'<p class="sub">They are logged out on every phone and computer straight away, and can log in again with their password. Use this if a phone is lost or shared.</p>','Log out everywhere',
+        async()=>{ await post(`/staff/team/${el.dataset.id}/logout`); flash('Logged out everywhere.'); });
+    if(act==='enqStatus') return actionForm(el.dataset.s==='replied'?'Mark as replied':'Close this message','<div class="field"><label>Note (optional)</label><input name="note" placeholder="e.g. Called back, booked 2 beds"></div>','Save',
+        async f=>{ await post(`/inbox/enquiries/${el.dataset.id}`,{status:el.dataset.s,note:f.get('note')}); });
+    if(act==='wlDelete') return actionForm('Remove from the list?','<p class="sub">Their details are deleted. Use this when someone asks to be removed.</p>','Remove',
+        async()=>{ await post(`/inbox/waitlist/${el.dataset.id}/delete`); flash('Removed.'); });
   }catch(err){ modal(`<h3>Couldn't do that</h3><p class="err">${esc(err.message)}</p><button class="btn ghost" data-close>Close</button>`); }
 });
 

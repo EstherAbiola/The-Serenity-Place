@@ -4,6 +4,7 @@ const db = require("./db");
 const { requireRole } = require("./auth");
 const { h, text, BookingError } = require("./util");
 const email = require("./email");
+const { botCheck } = require("./security");
 
 const MANAGERS = requireRole("owner", "manager");
 const OWNER = requireRole("owner");
@@ -38,7 +39,10 @@ router.get("/jobs", h(async (req, res) => {
 router.post("/apply", h(async (req, res) => {
   if (limited(req.ip)) return res.status(429).json({ error: "Too many applications from this device. Please try again later." });
   const b = req.body || {};
-  if (b.website) return res.status(201).json({ ok: true }); // honeypot field filled by bots
+  const bot = await botCheck(b, req.ip);
+  if (bot === "bot") return res.status(201).json({ ok: true }); // honeypot or too-fast form: ignore quietly
+  if (bot === "captcha") throw new BookingError("Please complete the “I'm not a robot” check and try again.", 400, "captcha");
+  if (!b.consent) throw new BookingError("Please agree to how we use your details (privacy notice) to apply.");
   const jobId = parseInt(b.job_id, 10);
   const { rows } = await db.query("SELECT id, title FROM jobs WHERE id = $1 AND open = TRUE", [jobId]);
   const job = rows[0];
@@ -63,6 +67,7 @@ router.post("/apply", h(async (req, res) => {
     [job.id, a.role, a.name, a.phone, a.email || null, a.location || null, a.experience || null, cv, cvName]
   );
   email.applicationReceived(a);
+  require("./public").bump("apply", job.title);
   res.status(201).json({ ok: true });
 }));
 
@@ -71,7 +76,7 @@ router.post("/apply", h(async (req, res) => {
 router.get("/applications", MANAGERS, h(async (req, res) => {
   const status = STATUSES.includes(req.query.status) ? req.query.status : null;
   const { rows } = await db.query(
-    `SELECT id, job_id, role, name, phone, email, location, experience, cv_name, (cv IS NOT NULL) AS has_cv, status, note, created_at
+    `SELECT id, job_id, role, name, phone, email, location, experience, cv_name, (cv IS NOT NULL) AS has_cv, cv_deleted_at, status, note, created_at
        FROM applications ${status ? "WHERE status = $1" : ""} ORDER BY created_at DESC`,
     status ? [status] : []
   );
@@ -94,6 +99,7 @@ router.get("/applications/:id/cv", MANAGERS, h(async (req, res) => {
   const m = /^data:([a-z/.+-]+);base64,(.+)$/.exec(r.cv);
   res.setHeader("Content-Type", m[1]);
   res.setHeader("Content-Disposition", `attachment; filename="${r.cv_name || "cv"}"`);
+  res.setHeader("Cache-Control", "private, no-store");
   res.send(Buffer.from(m[2], "base64"));
 }));
 

@@ -144,6 +144,11 @@ async function migrate() {
     ["expenses", "completion_note", "TEXT"],
     ["expenses", "repeat_of", "INTEGER"],                  // earlier expense for the same room + item
     ["expenses", "repeat_reason", "TEXT"],
+    ["users", "failed_logins", "INTEGER"],                 // wrong passwords in a row
+    ["users", "locked_until", "TIMESTAMPTZ"],              // login locked until this time
+    ["users", "token_version", "INTEGER"],                 // bumped to log someone out everywhere
+    ["users", "last_login_at", "TIMESTAMPTZ"],
+    ["applications", "cv_deleted_at", "TIMESTAMPTZ"],      // CV removed under the privacy retention rule
   ];
   for (const [table, col, type] of added) {
     try {
