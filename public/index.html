@@ -616,12 +616,12 @@ const CONFIG = {
     { id:"dorm4", name:"Shared Dorm · 4 Bed", tag:"Popular", unit:"bed", price:15000, capacity:"1 guest per bed", maxGuests:4, available:16,
       desc:"A quieter shared room with fewer beds. Good for small groups or friends travelling together.",
       amen:["Single bed with fresh linen","Personal locker","Shared bathroom","Air conditioning","Charging point per bed"] },
-    { id:"private", name:"Private Standard Room", tag:"Coming soon", unit:"room", price:null, capacity:"Up to 2 guests per room", soon:true,
+    { id:"private", name:"Private Standard Room", tag:"Coming soon", unit:"room", price:null, capacity:"1 guest: one person per bed", soon:true,
       desc:"Your own room with an en-suite bathroom. Private rooms open in a later phase. Join the waitlist to hear first.",
-      amen:["Double bed","En-suite bathroom","Air conditioning","Wardrobe & desk"] },
-    { id:"exec", name:"Executive Room", tag:"Coming soon", unit:"room", price:null, capacity:"Up to 2 guests", soon:true,
+      amen:["Private bed for one","En-suite bathroom","Air conditioning","Wardrobe & desk"] },
+    { id:"exec", name:"Executive Room", tag:"Coming soon", unit:"room", price:null, capacity:"1 guest: one person per bed", soon:true,
       desc:"Premium rooms with upgraded finishes and extra space are in our next phase. Join the waitlist to be first to book.",
-      amen:["King-size bed","Lounge area","Premium toiletries","Smart TV","Work desk"] }
+      amen:["Large private bed for one","Lounge area","Premium toiletries","Smart TV","Work desk"] }
   ],
   amenities: [
     ["shield","24/7 Security","Gated compound with round-the-clock security staff."],
@@ -645,6 +645,7 @@ const CONFIG = {
     ["What do I need at check-in?","A valid government-issued photo ID and your booking reference."],
     ["Can I cancel or change my booking?","[Placeholder policy] Free changes up to 72 hours before check-in. Cancellations within 72 hours may not be refundable."],
     ["Do you take group bookings?","Yes. For groups of 10 or more, or whole dorms for an event, send a <a href=\"/groups\">group booking request</a> and we'll reply with a group price."],
+    ["Can two people share a bed?","No. It's one person per bed, so please book one bed for each guest. This applies to every room, including private rooms when they open."],
     ["Are the shared dorms mixed?","No. Our dorms are single-sex: you choose a female or male dorm when you book. Mixed groups can make one booking per dorm, or use our <a href=\"/groups\">group booking form</a>."],
     ["Can prices change after I book?","Prices may be reviewed upward before your stay, for example for peak periods. If the price for your dates goes up, we'll email you the new price and the difference to pay before or on arrival."],
     ["How far ahead can I book?","Up to 3 months ahead. Look up your booking any time on the <a href=\"/my-booking\">My booking</a> page."],
@@ -683,7 +684,7 @@ function fillPhotos(root=document){
   root.querySelectorAll('[data-photo]').forEach(el=>{ const w=document.createElement('div'); w.innerHTML=photo(el.dataset.photo,el.dataset.label); const n=w.firstElementChild; el.replaceWith(n); });
 }
 const roomById=id=>CONFIG.rooms.find(r=>r.id===id);
-const unitsFor=(r,g)=>r.unit==="bed"?g:Math.ceil(g/(r.perRoom||2));
+const unitsFor=(r,g)=>g; /* one person per bed: every guest needs their own bed (and their own room when private rooms open) */
 
 /* ---------- render site ---------- */
 $('#notice').innerHTML=CONFIG.notice;
@@ -876,7 +877,7 @@ function renderStep(){
       <div class="g3">
         <div class="field"><label>Check-in</label><input type="date" id="bIn" min="${iso(today)}" max="${iso(addDays(today,MAX_AHEAD))}" value="${state.checkin}"></div>
         <div class="field"><label>Check-out</label><input type="date" id="bOut" min="${iso(addDays(today,1))}" value="${state.checkout}"></div>
-        <div class="field"><label>Guests (1 bed each)</label><select id="bG">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n===state.guests?'selected':''}>${n}</option>`).join('')}</select></div>
+        <div class="field"><label>Guests (one person per bed)</label><select id="bG">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n===state.guests?'selected':''}>${n}</option>`).join('')}</select></div>
       </div>
       <div class="field" style="margin-top:14px"><label>Booking for</label><select id="bGen"><option value="">Select female or male dorm</option><option value="female" ${state.gender==='female'?'selected':''}>Female dorm</option><option value="male" ${state.gender==='male'?'selected':''}>Male dorm</option></select></div>
       <p style="font-size:12.5px;color:var(--muted);margin-top:6px">Dorms are single-sex. Mixed groups can make one booking per dorm, or contact us.</p>
